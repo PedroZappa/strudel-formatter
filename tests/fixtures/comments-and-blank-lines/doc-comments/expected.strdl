@@ -1,0 +1,6 @@
+/**
+ * Plays a kick
+ */
+function kick() {
+  return s("bd")
+}

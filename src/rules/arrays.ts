@@ -44,11 +44,11 @@ export const arrayRule: FormatRule = (node, context) => {
             ),
             hardline,
           ),
-          concat(text(" "), ...elements.map((element, index) =>
+          concat(...elements.map((element, index) =>
             index === 0
               ? formatNode(element, context)
               : concat(text(", "), formatNode(element, context)),
-          ), text(" ")),
+          )),
         ),
       ),
     ),

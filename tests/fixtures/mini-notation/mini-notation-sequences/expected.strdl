@@ -1,0 +1,4 @@
+s("bd ~ sd ~")
+s("[bd sd] [hh hh]")
+s("<bd sd> hh*4")
+s("bd(3,8)")

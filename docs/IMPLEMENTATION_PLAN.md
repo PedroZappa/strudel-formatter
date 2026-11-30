@@ -151,9 +151,11 @@ A parser contract test suite can:
 - [x] Implement calls, arrays, objects, parentheses, string preservation, comments, blank lines, and line wrapping.
 - [x] Implement configurable trailing commas, semicolons, bracket spacing, arrow parentheses, and quote policy.
 - [x] Implement comment attachment and protected string handling.
-- [ ] Expand fixture corpus.
+- [x] Expand fixture corpus.
 
 **Rule dispatch verification:** `npm test` passes 41 tests, including registry parity with the Phase 0 node type summary, custom rule lookup, verbatim fallback with `UNSUPPORTED_SYNTAX`, and public-API integration. See [`ADR-010`](DECISIONS.md).
+
+**Fixture verification:** `npm test` passes 90 tests, including 43 exact snapshot cases across the categories in [`TESTING.md`](TESTING.md). The fixture runner checks expected output, diagnostics and `metadata.partial`, idempotency, string/template/comment inventories, and normalized CST shape. Field-reconstructed constructs that contain comments also fall back to verbatim output instead of dropping them.
 
 ### Modules touched
 
@@ -178,21 +180,21 @@ A parser contract test suite can:
 
 ### Testable milestones
 
-- [ ] **Whitespace/operators** — Unit tests per operator and token spacing
-- [ ] **Indentation** — Nested calls, arrays, objects, blocks, parenthesized expressions
-- [ ] **Containers** — Single-line vs multiline groups under `printWidth`
-- [ ] **Strings** — Verbatim content preservation; safe quote conversion only
-- [ ] **Comments** — Line, block, documentation, between expressions, in arguments, near chains
-- [ ] **Blank lines** — Configurable maximum and top-level preservation
-- [ ] **Fixtures** — Exact expected output snapshots
-- [ ] **Idempotency** — Every fixture satisfies `format(format(x)) === format(x)`
-- [ ] **Preservation** — Normalized CSTs and literal/comment inventories unchanged
+- [x] **Whitespace/operators** — Unit tests per operator and token spacing
+- [x] **Indentation** — Nested calls, arrays, objects, blocks, parenthesized expressions
+- [x] **Containers** — Single-line vs multiline groups under `printWidth`
+- [x] **Strings** — Verbatim content preservation; safe quote conversion only
+- [x] **Comments** — Line, block, documentation, between expressions, in arguments, near chains
+- [x] **Blank lines** — Configurable maximum and top-level preservation
+- [x] **Fixtures** — Exact expected output snapshots
+- [x] **Idempotency** — Every fixture satisfies `format(format(x)) === format(x)`
+- [x] **Preservation** — Normalized CSTs and literal/comment inventories unchanged
 
 ### Exit criteria
 
-- [ ] Comprehensive fixture corpus exists.
-- [ ] All fixtures are idempotent.
-- [ ] No string or comment content is silently changed.
+- [x] Comprehensive fixture corpus exists.
+- [x] All fixtures are idempotent.
+- [x] No string or comment content is silently changed.
 - [ ] Initial performance targets are measured, not assumed.
 
 ---

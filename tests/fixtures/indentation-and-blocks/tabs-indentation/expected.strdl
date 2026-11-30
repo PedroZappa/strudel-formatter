@@ -1,0 +1,3 @@
+function kick(n) {
+	return s(`bd:${n}`)
+}

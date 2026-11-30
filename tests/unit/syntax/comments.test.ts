@@ -75,3 +75,20 @@ test("commented containers are preserved without dropping comments", () => {
   assert.equal(result.formatted, source);
   assert.equal(result.changed, false);
 });
+
+test("field-reconstructed constructs fall back to verbatim when comments are present", () => {
+  const formatter = createFormatter();
+  const sources = [
+    "note(\"c3\")\n  // layer\n  .gain(0.7)\n",
+    "note(\"c3\") // layer\n  .gain(0.7)\n",
+    "const x = a /* plus */ + b\n",
+    "const y = (/* inner */ a)\n",
+    "import /* named */ { a } from \"m\"\n",
+  ];
+
+  for (const source of sources) {
+    const result = formatter.format(source);
+    assert.equal(result.formatted, source);
+    assert.equal(result.changed, false);
+  }
+});

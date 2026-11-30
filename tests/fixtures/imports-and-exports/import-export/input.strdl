@@ -1,0 +1,2 @@
+import{a as b}from"m";
+export default b("c3")

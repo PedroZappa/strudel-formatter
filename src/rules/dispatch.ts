@@ -155,12 +155,28 @@ export function createBootstrapDispatch(): RuleDispatch {
   return createRuleDispatch(rules);
 }
 
+const COMMENT_AWARE_NODE_KINDS: ReadonlySet<string> = new Set([
+  "arguments",
+  "array",
+  "block",
+  "comment",
+  "object",
+  "source_file",
+]);
+
 export function formatNode(
   node: CstNode,
   context: RuleContext,
   dispatch: RuleDispatch = DEFAULT_RULE_DISPATCH,
 ): Doc {
   if (node.isError || node.isMissing || node.hasError) {
+    return verbatim(node.text);
+  }
+
+  if (
+    !COMMENT_AWARE_NODE_KINDS.has(node.kind) &&
+    node.children().some((child) => child.kind === "comment")
+  ) {
     return verbatim(node.text);
   }
 

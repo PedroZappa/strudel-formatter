@@ -1,0 +1,4 @@
+const p = {
+  sound: "bd",
+  gain: 0.8,
+}

@@ -1,0 +1,7 @@
+{
+  "codes": [
+    "SYNTAX_ERROR",
+    "UNSAFE_REGION_PRESERVED"
+  ],
+  "partial": true
+}

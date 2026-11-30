@@ -1,0 +1,3 @@
+note("c3")
+  // layer
+  .gain(0.7)

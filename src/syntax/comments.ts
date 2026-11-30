@@ -85,3 +85,17 @@ function findSibling(
   }
   return undefined;
 }
+
+export function trailingCommentStarts(
+  table: CommentAttachmentTable,
+): ReadonlySet<number> {
+  const starts = new Set<number>();
+  for (const attachments of table.values()) {
+    for (const attachment of attachments) {
+      if (attachment.placement === "trailing") {
+        starts.add(attachment.comment.span.startUtf16);
+      }
+    }
+  }
+  return starts;
+}
