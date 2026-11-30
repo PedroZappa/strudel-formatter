@@ -1,0 +1,43 @@
+# Strudel Formatter Documentation
+
+**Status:** Phase 0 complete. No formatter implementation exists in this repository yet.
+
+**Authoritative requirements:** [`SPEC.md`](../SPEC.md). If this documentation and `SPEC.md` disagree, `SPEC.md` wins until the specification is explicitly amended.
+
+## Current repository facts
+
+- The repository contains `SPEC.md`, `LICENSE`, this documentation set, pinned parser dependencies, a Phase 0 probe, and a parser-only benchmark baseline.
+- There is no formatter source tree, formatter test suite, or LSP integration yet.
+- Phase 0 verified the parser contract; Phase 1 can now implement core infrastructure.
+
+## Core implementation decisions
+
+These decisions are enforced before implementation:
+
+1. **Reuse `tree-sitter-strudel`.** Do not build another JavaScript or Strudel parser. Do not copy generated parser files into this repository.
+2. **Use a document-layout engine.** Syntax rules emit a `Doc` intermediate representation; a renderer resolves groups, indentation, alignment, and line breaks. Rules must not concatenate arbitrary output strings.
+3. **Protect mini-notation.** Pattern string contents are opaque by default. Generic JavaScript string rules must not alter musical patterns.
+4. **Be conservative on invalid code.** Incomplete expressions are normal in live coding. Unsafe regions are preserved; formatting may be partial and must report it.
+5. **Keep formatter tests independent.** The entire formatter suite must run without launching an LSP server or editor.
+6. **Do not require semantic analysis.** The CST is sufficient for ordinary formatting. Optional semantic metadata may improve specialized Strudel rules but must not be on the basic formatting path.
+7. **Use UTF-16 offsets.** The pinned Node Tree-sitter binding and public API share UTF-16 code-unit offsets; byte counts are metadata only.
+
+## Reading order
+
+1. [`DECISIONS.md`](DECISIONS.md) — enforced architectural decisions and their consequences.
+2. [`ARCHITECTURE.md`](ARCHITECTURE.md) — pipeline, dependency boundaries, invariants.
+3. [`MODULES.md`](MODULES.md) — concrete planned file/module layout and internal interfaces.
+4. [`API.md`](API.md) — public formatter API and result types.
+5. [`CONFIGURATION.md`](CONFIGURATION.md) — options, defaults, validation, profiles.
+6. [`PARSER_RESEARCH.md`](PARSER_RESEARCH.md) — verified parser contract, CST coverage, decisions, and open risks.
+7. [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) — phased plan with testable milestones.
+8. [`TESTING.md`](TESTING.md) — test architecture and acceptance gates.
+
+## Documentation conventions
+
+- **Must** — requirement from `SPEC.md` or an enforced architectural decision.
+- **Should** — recommended implementation direction; may change with evidence.
+- **May** — optional or deferred.
+- **Planned** — not implemented in this repository.
+- **Verified** — confirmed by local evidence in this repository.
+- **Research finding** — confirmed from external source at a point in time; must be rechecked against the pinned dependency version.

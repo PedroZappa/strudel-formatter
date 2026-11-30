@@ -1,0 +1,405 @@
+# Phased Implementation Plan
+
+This plan turns `SPEC.md` into concrete modules, interfaces, dependencies, and testable milestones. It is a plan, not a claim of implementation.
+
+## Phase dependency overview
+
+```text
+Phase 0 Research
+   |
+   v
+Phase 1 Core infrastructure
+   |
+   v
+Phase 2 Fundamental formatting
+   |
+   v
+Phase 3 Strudel-specific formatting
+   |
+   +--> Phase 4 Advanced formatting
+   |       |
+   |       v
+   |    Phase 5 LSP integration
+   |
+   v
+Phase 6 Performance and reliability
+   |
+   v
+Phase 7 Release readiness
+```
+
+Phases 4 and 5 may overlap only after Phase 3 acceptance. Formatter tests never depend on Phase 5.
+
+---
+
+## Phase 0 — Research and architecture (complete)
+
+**Status:** Complete on 2026-11-30. Parser dependency installed, local probe passed, parser contract documented in [`PARSER_RESEARCH.md`](PARSER_RESEARCH.md), and parser-only baseline captured.
+
+**Goal:** Establish a verified parser contract and freeze interfaces before writing formatting rules.
+
+### Work
+
+- Inspected the repository before any tooling was added.
+- Resolved package identity, version, license, ABI, and runtime compatibility.
+- Installed the approved parser package and verified native load.
+- Dumped and reviewed `node-types.json`; confirmed node kinds and fields.
+- Probed source positions, Unicode handling, CRLF, comments, templates, and errors.
+- Mapped supported syntax constructs to planned rules.
+- Froze `Formatter`, `FormatResult`, `SourceRange`, `FormatConfig`, `SourceDocument`, `CstView`, and `Doc` interfaces.
+- Created 12 stored benchmark datasets and a parser-only baseline harness.
+
+### Modules touched
+
+- `docs/PARSER_RESEARCH.md`
+- `docs/API.md`
+- `docs/CONFIGURATION.md`
+- `docs/MODULES.md`
+- `benchmarks/phase0-parse-baseline.js`, `benchmarks/datasets/`, and `benchmarks/results/phase0-parse-baseline.json`
+- `spikes/phase0-parser-probe.js` and `spikes/phase0-output/` (including the raw `node-types.json` dump)
+- `package.json`, `package-lock.json`, and `.gitignore`
+
+### Dependencies
+
+- Dependency installation was explicitly approved and used exact pins.
+- No formatter source code exists yet; Phase 0 scripts are outside the planned `src/` module.
+
+### Testable milestone
+
+A parser contract test suite can:
+
+- load the pinned parser;
+- parse representative valid and incomplete Strudel snippets;
+- assert expected node kinds and fields;
+- assert UTF-16 code-unit ranges;
+- print a CST for debugging.
+
+### Exit criteria
+
+- All Phase 0 checklist items in `PARSER_RESEARCH.md` are complete.
+- Package/license/version decision is approved.
+- Interfaces are frozen and documented.
+- Parser gaps are listed with preservation or upstream-action decisions.
+
+---
+
+## Phase 1 — Core formatting infrastructure
+
+**Goal:** Build the pipeline with a no-op formatter, proving layout and output infrastructure before syntax rules.
+
+### Work
+
+- Implement `SourceDocument` and offset conversion.
+- Implement parser adapter and `CstView`.
+- Implement config schema, defaults, validation, and resolution.
+- Implement `Doc` union, builders, and deterministic printer.
+- Implement public `createFormatter`, `format`, and result/diagnostic types.
+- Implement CST traversal and baseline error-region detection.
+- Implement a no-op rule that emits verbatim source through `Doc`.
+
+### Modules touched
+
+- `src/index.ts`
+- `src/formatter.ts`
+- `src/api/*`
+- `src/config/*`
+- `src/source/*`
+- `src/parser/*`
+- `src/syntax/traverse.ts`
+- `src/syntax/error-regions.ts`
+- `src/layout/*`
+
+### Dependencies
+
+- Phase 0 parser contract.
+- No semantic analyzer.
+- No LSP.
+
+### Testable milestones
+
+1. **Round-trip milestone:** valid source formatted with default no-op rules equals input exactly.
+2. **Printer milestone:** synthetic `Doc` trees produce expected indentation, groups, hard/soft breaks, alignment, line suffixes, and empty lines.
+3. **Offset milestone:** UTF-16 offset and line/column helpers pass Unicode, emoji, LF, CRLF, and mixed-line-ending tests.
+4. **Config milestone:** invalid configs throw before parsing; valid configs resolve deterministically.
+5. **API milestone:** result types distinguish success, syntax diagnostics, partial output, invalid config, and internal failure.
+
+### Exit criteria
+
+- Deterministic output.
+- Basic idempotency.
+- No source corruption.
+- Core unit tests pass without LSP.
+- Benchmark harness records a baseline.
+
+---
+
+## Phase 2 — Fundamental formatting
+
+**Goal:** Format ordinary syntax correctly and conservatively.
+
+### Work
+
+- Implement rule dispatch.
+- Implement whitespace and operator spacing.
+- Implement indentation and block layout.
+- Implement calls, arrays, objects, parentheses, string preservation, comments, blank lines, and line wrapping.
+- Implement configurable trailing commas, semicolons, bracket spacing, arrow parentheses, and quote policy.
+- Implement comment attachment and protected string handling.
+- Expand fixture corpus.
+
+### Modules touched
+
+- `src/rules/dispatch.ts`
+- `src/rules/program.ts`
+- `src/rules/statements.ts`
+- `src/rules/expressions.ts`
+- `src/rules/operators.ts`
+- `src/rules/calls.ts`
+- `src/rules/arrays.ts`
+- `src/rules/objects.ts`
+- `src/rules/strings.ts`
+- `src/rules/comments.ts`
+- `src/rules/blank-lines.ts`
+- `src/syntax/comments.ts`
+- `src/syntax/protected-ranges.ts`
+
+### Dependencies
+
+- Phase 1 layout engine.
+- Pinned parser node kinds from Phase 0.
+
+### Testable milestones
+
+| Milestone | Tests |
+|---|---|
+| Whitespace/operators | Unit tests per operator and token spacing |
+| Indentation | Nested calls, arrays, objects, blocks, parenthesized expressions |
+| Containers | Single-line vs multiline groups under `printWidth` |
+| Strings | Verbatim content preservation; safe quote conversion only |
+| Comments | Line, block, documentation, between expressions, in arguments, near chains |
+| Blank lines | Configurable maximum and top-level preservation |
+| Fixtures | Exact expected output snapshots |
+| Idempotency | Every fixture satisfies `format(format(x)) === format(x)` |
+| Preservation | Normalized CSTs and literal/comment inventories unchanged |
+
+### Exit criteria
+
+- Comprehensive fixture corpus exists.
+- All fixtures are idempotent.
+- No string or comment content is silently changed.
+- Initial performance targets are measured, not assumed.
+
+---
+
+## Phase 3 — Strudel-specific formatting
+
+**Goal:** Handle method chains and musical expressions without semantic analysis.
+
+### Work
+
+- Flatten nested call/member CST shapes into internal chain views without changing source order.
+- Implement `chainStyle` layouts: preserve, leading-dot, compact.
+- Implement nested chains, chains in arguments, arrays, objects, and parenthesized receivers.
+- Implement composition metadata as an extensible list, not scattered function-name checks.
+- Implement mini-notation protection and template substitution formatting.
+- Verify unknown/user-defined functions use generic call rules.
+
+### Modules touched
+
+- `src/rules/chains.ts`
+- `src/rules/calls.ts`
+- `src/rules/expressions.ts`
+- `src/rules/strings.ts`
+- `src/strudel/composition-metadata.ts`
+- `src/strudel/mini-notation.ts`
+
+### Dependencies
+
+- Phase 2 fundamental rules.
+- No semantic analyzer required.
+
+### Testable milestones
+
+1. **Chain milestone:** short chains stay compact; long chains break consistently; chain ordering is unchanged.
+2. **Nesting milestone:** chains inside calls, arrays, objects, and parentheses format correctly.
+3. **Composition milestone:** known composition functions receive layout hints where justified; unknown functions still format safely.
+4. **Pattern milestone:** every mini-notation fixture preserves pattern content verbatim.
+5. **Template milestone:** literal template text is preserved; `${...}` expressions are formatted.
+
+### Exit criteria
+
+- Representative real-world Strudel code formats correctly.
+- No musical pattern content changes.
+- Complex compositions remain readable.
+- Unknown functions are supported by generic rules.
+- No rule imports semantic analysis.
+
+---
+
+## Phase 4 — Advanced formatting
+
+**Goal:** Support range formatting, partial formatting, incomplete code, profiles, and ignore directives.
+
+### Work
+
+- Implement smallest safe enclosing syntax region selection.
+- Implement full-document and range formatting on the same engine.
+- Implement `strict`, `safe`, and `best-effort` error policies.
+- Implement partial-source preservation and diagnostics.
+- Implement profiles as config presets.
+- Decide and document ignore-directive support before implementation.
+- Add advanced line-breaking strategies only where fixtures justify them.
+
+### Modules touched
+
+- `src/range/*`
+- `src/syntax/error-regions.ts`
+- `src/syntax/protected-ranges.ts`
+- `src/config/defaults.ts`
+- `src/formatter.ts`
+
+### Dependencies
+
+- Phases 1–3.
+- Concrete incomplete-source fixtures from `SPEC.md` section 9.
+
+### Testable milestones
+
+| Milestone | Tests |
+|---|---|
+| Range boundaries | Selection inside calls, arrays, objects, comments, nested chains |
+| Range safety | No unrelated source changes |
+| Recovery | Incomplete calls, strings, delimiters, expressions, templates |
+| Error policies | `strict` refuses unsafe changes; `safe` preserves unknown regions; `best-effort` reports uncertainty |
+| Profiles | Presets alter configuration only, not engine behavior |
+| Ignore directives | Matching, unmatched, and malformed directives behave predictably |
+
+### Exit criteria
+
+- Safe range boundaries.
+- Robust malformed-source handling.
+- No modification of unrelated source.
+- `partial` and diagnostics accurately describe output.
+
+---
+
+## Phase 5 — LSP integration
+
+**Goal:** Expose formatter capabilities through LSP without contaminating the formatter core.
+
+### Work
+
+- Add an LSP adapter outside the formatter module.
+- Implement `textDocument/formatting` and `textDocument/rangeFormatting`.
+- Resolve editor/workspace/document configuration in precedence order.
+- Convert LSP UTF-16 positions to formatter ranges.
+- Convert formatter output to text edits.
+- Advertise only implemented capabilities.
+- Handle current document version, cancellation, and multiple concurrent requests.
+
+### Modules touched
+
+- LSP adapter files outside `src/formatter` core, or an `lsp/` directory if this repository owns both.
+- Formatter public API only; no formatter rule changes.
+
+### Dependencies
+
+- Phase 4 acceptance.
+- LSP library approval before adding a dependency.
+
+### Testable milestones
+
+1. Full-document formatting request returns valid text edits.
+2. Range formatting request uses the formatter range engine.
+3. Configuration request precedence is observable in tests.
+4. Unicode positions convert correctly.
+5. Stale document versions are not formatted.
+6. Cancellation leaves no inconsistent state.
+
+### Exit criteria
+
+- Correct capability advertisement.
+- Integration works with the target editor workflow.
+- No editor-specific logic exists in formatter source.
+- Formatter test suite still runs without launching LSP.
+
+---
+
+## Phase 6 — Performance and reliability
+
+**Goal:** Validate performance, robustness, and stability under representative and pathological workloads.
+
+### Work
+
+- Implement benchmark suites for all datasets in `SPEC.md` section 13.3.
+- Record hardware, runtime, parser version, formatter version, and dataset characteristics.
+- Track P50, P95, P99, mean, min, max, stddev, throughput, and memory.
+- Add property-based tests for idempotency, determinism, preservation, and range safety.
+- Add fuzz tests for malformed and Unicode-heavy input.
+- Profile large documents and long chains.
+- Establish regression baselines and configurable thresholds.
+
+### Modules touched
+
+- `benchmarks/*`
+- `tests/property/*`
+- `tests/fuzz/*`
+- performance-sensitive formatter modules as measured
+
+### Dependencies
+
+- Phase 4 acceptance.
+- Phase 5 is not required for formatter benchmarks.
+
+### Testable milestones
+
+| Workload target from `SPEC.md` | Goal |
+|---|---:|
+| ≤100 lines | P95 < 10 ms |
+| ≤1,000 lines | P95 < 50 ms |
+| ≤5,000 lines | P95 < 200 ms |
+| ≤10,000 lines | P95 < 500 ms |
+
+Targets are initial engineering goals; deviations must be documented with evidence.
+
+### Exit criteria
+
+- No known crash-inducing input.
+- No critical correctness regressions.
+- Stable benchmark baselines are stored.
+- Regression detection reports percentile changes and avoids insignificant noise.
+
+---
+
+## Phase 7 — Release readiness
+
+**Goal:** Publish a stable formatter with complete documentation and evidence.
+
+### Work
+
+- Complete API documentation.
+- Complete configuration reference and formatting rule specification.
+- Publish fixture corpus and known limitations.
+- Publish benchmark report.
+- Document LSP integration boundary.
+- Version formatter and parser compatibility explicitly.
+- Verify all acceptance criteria in `SPEC.md` section 22.
+
+### Exit criteria
+
+- Every mandatory acceptance criterion is met or the release is not declared production-ready.
+- Every discovered bug has a permanent regression test.
+- Documentation matches actual behavior.
+- Versioned release includes parser version constraints and license information.
+
+## Definition of done for each formatting rule
+
+A rule is complete only when it has:
+
+1. unit tests for its isolated behavior;
+2. fixture input and expected output;
+3. idempotency coverage through the public API;
+4. preservation coverage for strings, comments, ordering, and relevant protected regions;
+5. configuration tests for every option it reads;
+6. recovery behavior tests for incomplete input involving the rule;
+7. no dependency on LSP or semantic analysis unless explicitly documented as optional.

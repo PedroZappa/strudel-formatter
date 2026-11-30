@@ -1,0 +1,287 @@
+{
+  "generatedAt": "2026-11-30T13:36:36.609Z",
+  "scope": "parser-only baseline; formatter does not exist yet",
+  "hardware": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpus": 12,
+    "totalMemoryBytes": 25769803776,
+    "node": "v26.8.2"
+  },
+  "versions": {
+    "treeSitter": "0.25.1",
+    "parser": "2.0.3",
+    "parserLicense": "AGPL-3.0-only"
+  },
+  "method": {
+    "warmupIterations": 5,
+    "iterations": 50,
+    "note": "Measures parser.parse() only. Formatter latency must be measured separately after Phase 1."
+  },
+  "workloads": [
+    {
+      "name": "small",
+      "characteristics": {
+        "sourceUtf16Length": 530,
+        "sourceBytes": 530,
+        "lineCount": 21,
+        "rootType": "source_file",
+        "rootHasError": false
+      },
+      "timingMs": {
+        "iterations": 50,
+        "minMs": 0.034875,
+        "p50Ms": 0.037542,
+        "p95Ms": 0.0406814,
+        "p99Ms": 0.04942784,
+        "maxMs": 0.049959,
+        "meanMs": 0.037884200000000014,
+        "stddevMs": 0.0028096945670303738,
+        "throughputPerSecond": 26396.228506870928
+      },
+      "peakRssBytes": 58687488
+    },
+    {
+      "name": "large-composition",
+      "characteristics": {
+        "sourceUtf16Length": 23500,
+        "sourceBytes": 23500,
+        "lineCount": 501,
+        "rootType": "source_file",
+        "rootHasError": false
+      },
+      "timingMs": {
+        "iterations": 50,
+        "minMs": 1.639333,
+        "p50Ms": 1.757646,
+        "p95Ms": 1.8988394,
+        "p99Ms": 1.96269474,
+        "maxMs": 1.971208,
+        "meanMs": 1.7656515599999993,
+        "stddevMs": 0.061024576217179924,
+        "throughputPerSecond": 566.363161710117
+      },
+      "peakRssBytes": 120455168
+    },
+    {
+      "name": "deeply-nested-calls",
+      "characteristics": {
+        "sourceUtf16Length": 402,
+        "sourceBytes": 402,
+        "lineCount": 2,
+        "rootType": "source_file",
+        "rootHasError": false
+      },
+      "timingMs": {
+        "iterations": 50,
+        "minMs": 0.027459,
+        "p50Ms": 0.0296465,
+        "p95Ms": 0.03525245,
+        "p99Ms": 0.03752249999999999,
+        "maxMs": 0.038625,
+        "meanMs": 0.030604260000000008,
+        "stddevMs": 0.0024447929385532836,
+        "throughputPerSecond": 32675.18966313839
+      },
+      "peakRssBytes": 121765888
+    },
+    {
+      "name": "long-method-chains",
+      "characteristics": {
+        "sourceUtf16Length": 2386,
+        "sourceBytes": 2386,
+        "lineCount": 2,
+        "rootType": "source_file",
+        "rootHasError": false
+      },
+      "timingMs": {
+        "iterations": 50,
+        "minMs": 0.108041,
+        "p50Ms": 0.12064549999999999,
+        "p95Ms": 0.12955624999999998,
+        "p99Ms": 0.14465741999999995,
+        "maxMs": 0.155458,
+        "meanMs": 0.12059330000000001,
+        "stddevMs": 0.007333665845264565,
+        "throughputPerSecond": 8292.334648774018
+      },
+      "peakRssBytes": 126599168
+    },
+    {
+      "name": "large-mini-notation",
+      "characteristics": {
+        "sourceUtf16Length": 4009,
+        "sourceBytes": 4009,
+        "lineCount": 2,
+        "rootType": "source_file",
+        "rootHasError": false
+      },
+      "timingMs": {
+        "iterations": 50,
+        "minMs": 0.444917,
+        "p50Ms": 0.4638335,
+        "p95Ms": 0.5196276,
+        "p99Ms": 0.55230524,
+        "maxMs": 0.556041,
+        "meanMs": 0.47051420000000016,
+        "stddevMs": 0.023833205556953514,
+        "throughputPerSecond": 2125.334368229481
+      },
+      "peakRssBytes": 143835136
+    },
+    {
+      "name": "many-independent-patterns",
+      "characteristics": {
+        "sourceUtf16Length": 12890,
+        "sourceBytes": 12890,
+        "lineCount": 501,
+        "rootType": "source_file",
+        "rootHasError": false
+      },
+      "timingMs": {
+        "iterations": 50,
+        "minMs": 0.996083,
+        "p50Ms": 1.044208,
+        "p95Ms": 1.2072914499999998,
+        "p99Ms": 1.24823584,
+        "maxMs": 1.265917,
+        "meanMs": 1.0740141199999997,
+        "stddevMs": 0.06363531641302338,
+        "throughputPerSecond": 931.0864553624307
+      },
+      "peakRssBytes": 182566912
+    },
+    {
+      "name": "large-arrays-and-objects",
+      "characteristics": {
+        "sourceUtf16Length": 7701,
+        "sourceBytes": 7701,
+        "lineCount": 3,
+        "rootType": "source_file",
+        "rootHasError": false
+      },
+      "timingMs": {
+        "iterations": 50,
+        "minMs": 0.38025,
+        "p50Ms": 0.406979,
+        "p95Ms": 0.4538185999999999,
+        "p99Ms": 0.47617142,
+        "maxMs": 0.483542,
+        "meanMs": 0.41198327999999995,
+        "stddevMs": 0.019373546210273433,
+        "throughputPerSecond": 2427.2829712895145
+      },
+      "peakRssBytes": 196427776
+    },
+    {
+      "name": "comment-heavy",
+      "characteristics": {
+        "sourceUtf16Length": 22280,
+        "sourceBytes": 22280,
+        "lineCount": 1001,
+        "rootType": "source_file",
+        "rootHasError": false
+      },
+      "timingMs": {
+        "iterations": 50,
+        "minMs": 0.93725,
+        "p50Ms": 1.0096875,
+        "p95Ms": 1.0913439,
+        "p99Ms": 1.1621985799999999,
+        "maxMs": 1.185208,
+        "meanMs": 1.0216683600000003,
+        "stddevMs": 0.04065544697024497,
+        "throughputPerSecond": 978.7911999154009
+      },
+      "peakRssBytes": 225542144
+    },
+    {
+      "name": "incomplete-source",
+      "characteristics": {
+        "sourceUtf16Length": 5800,
+        "sourceBytes": 5800,
+        "lineCount": 601,
+        "rootType": "source_file",
+        "rootHasError": true
+      },
+      "timingMs": {
+        "iterations": 50,
+        "minMs": 1.930042,
+        "p50Ms": 2.0060835,
+        "p95Ms": 2.05137485,
+        "p99Ms": 2.1036812499999997,
+        "maxMs": 2.12175,
+        "meanMs": 2.0071475799999994,
+        "stddevMs": 0.03265581255096249,
+        "throughputPerSecond": 498.2194682465752
+      },
+      "peakRssBytes": 235651072
+    },
+    {
+      "name": "syntax-error-heavy",
+      "characteristics": {
+        "sourceUtf16Length": 4000,
+        "sourceBytes": 4000,
+        "lineCount": 201,
+        "rootType": "source_file",
+        "rootHasError": true
+      },
+      "timingMs": {
+        "iterations": 50,
+        "minMs": 1.734792,
+        "p50Ms": 1.8248959999999999,
+        "p95Ms": 2.081508,
+        "p99Ms": 2.22456108,
+        "maxMs": 2.265333,
+        "meanMs": 1.8560708800000003,
+        "stddevMs": 0.10456692584343101,
+        "throughputPerSecond": 538.7725279112185
+      },
+      "peakRssBytes": 246267904
+    },
+    {
+      "name": "long-multiline-expressions",
+      "characteristics": {
+        "sourceUtf16Length": 1398,
+        "sourceBytes": 1398,
+        "lineCount": 103,
+        "rootType": "source_file",
+        "rootHasError": false
+      },
+      "timingMs": {
+        "iterations": 50,
+        "minMs": 0.134084,
+        "p50Ms": 0.1458125,
+        "p95Ms": 0.1588503,
+        "p99Ms": 0.16409567,
+        "maxMs": 0.16675,
+        "meanMs": 0.14541592,
+        "stddevMs": 0.007459865869678891,
+        "throughputPerSecond": 6876.82614118179
+      },
+      "peakRssBytes": 251838464
+    },
+    {
+      "name": "real-world",
+      "characteristics": {
+        "sourceUtf16Length": 7500,
+        "sourceBytes": 7500,
+        "lineCount": 101,
+        "rootType": "source_file",
+        "rootHasError": false
+      },
+      "timingMs": {
+        "iterations": 50,
+        "minMs": 0.620334,
+        "p50Ms": 0.6685835,
+        "p95Ms": 0.8014855999999998,
+        "p99Ms": 1.2555269999999985,
+        "maxMs": 1.628417,
+        "meanMs": 0.6920707999999998,
+        "stddevMs": 0.14145781780573316,
+        "throughputPerSecond": 1444.9388704161486
+      },
+      "peakRssBytes": 275267584
+    }
+  ]
+}

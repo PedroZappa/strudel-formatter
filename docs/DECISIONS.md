@@ -1,0 +1,106 @@
+# Architectural Decisions
+
+This document records the decisions that must be enforced before implementation. They are not optional optimizations.
+
+## ADR-001 — Reuse the Strudel Tree-sitter parser
+
+**Decision:** The formatter depends on the independently maintained `tree-sitter-strudel` parser and its CST. It never implements another Strudel/JavaScript parser, copies generated parser artifacts, or maintains a second grammar.
+
+**Why:** A second parser would drift from the language tooling, duplicate maintenance, and make the formatter responsible for syntax evolution.
+
+**Consequences:**
+
+- Phase 0 verified the exact npm package, version, license, runtime compatibility, node kinds, fields, source positions, and error-recovery behavior; see [`PARSER_RESEARCH.md`](PARSER_RESEARCH.md).
+- If required syntax nodes or positions are missing, the response is a documented parser gap and a proposed upstream change, not a local alternative grammar.
+- Unsupported syntax is preserved as opaque source rather than guessed.
+
+## ADR-002 — Use a document-layout engine
+
+**Decision:** Syntax rules emit an intermediate `Doc` tree. A renderer performs width calculation, grouping, indentation, alignment, break propagation, and output generation.
+
+**Why:** Line breaking in nested calls, arrays, objects, and method chains is not maintainable as ad hoc string concatenation. A layout model gives one consistent mechanism for all constructs.
+
+**Consequences:**
+
+- Rules describe structure and alternatives, not final whitespace.
+- Layout resolution must be deterministic and bounded for deeply nested input.
+- The renderer is independently testable from syntax rules.
+
+## ADR-003 — Treat mini-notation as protected content
+
+**Decision:** String contents, template literal text, and embedded pattern syntax are opaque by default. Mini-notation characters, ordering, escapes, and meaningful whitespace are preserved exactly.
+
+**Why:** A generic JavaScript formatter can silently change musical meaning by normalizing pattern strings.
+
+**Consequences:**
+
+- Only the surrounding JavaScript syntax is formatted.
+- Quote conversion is allowed only when proven semantics-preserving.
+- In v1, `miniNotation.preserveContent` accepts only `true`; allowing `false` requires a separately specified and tested safe transformation policy.
+
+## ADR-004 — Be conservative on invalid and incomplete code
+
+**Decision:** Parsing errors do not automatically abort formatting. The formatter identifies error regions, formats safe regions, leaves unsafe regions verbatim unchanged, and reports partial output.
+
+**Why:** Strudel is live-coded; unfinished expressions are normal. A formatter that refuses all incomplete documents would be unusable in the intended workflow.
+
+**Consequences:**
+
+- Three error policies are supported: `strict`, `safe`, and `best-effort`; default is `safe`.
+- The formatter must not invent missing syntax or repair code.
+- Recovery output is not guaranteed stable across parser versions because malformed-tree shapes are not a stable parser contract.
+
+## ADR-005 — Keep the formatter independently testable
+
+**Decision:** The formatter has no LSP dependency. Its complete test suite runs directly against source strings without launching a language server, editor, Neovim, or VS Code.
+
+**Why:** Editor transport setup would slow tests, hide formatter bugs behind integration failures, and violate the dependency boundary.
+
+**Consequences:**
+
+- Core tests cover rules, layout, configuration, range formatting, idempotency, determinism, preservation, and error policies using the public formatter API.
+- LSP integration tests live in a separate suite and depend on formatter tests passing first.
+
+## ADR-006 — Do not require the semantic analyzer
+
+**Decision:** Basic formatting depends only on the source document, parser, CST, configuration, and syntax-level metadata. Semantic analysis is optional and injected only for specialized rules that can justify it.
+
+**Why:** Formatting must remain fast, usable before semantic analysis is ready, and resilient when semantic analysis cannot handle incomplete code.
+
+**Consequences:**
+
+- No import from a semantic package in the formatter core.
+- Default metadata is empty; all rules work with it.
+- Any semantic-dependent rule needs a syntax-only fallback and a dedicated test proving it is additive, not required.
+
+## ADR-007 — Pin the PedroZappa parser and accept AGPL-3.0-only
+
+**Status:** Decided 2026-11-30.
+
+**Decision:** Pin `tree-sitter-strudel@2.0.3` from `PedroZappa/tree-sitter-strdl`, with `tree-sitter@0.25.1`. Accept the parser's `AGPL-3.0-only` license for this project.
+
+**Why:** The user chose the latest PedroZappa parser over the MIT-only constraint after the license conflict was identified. Version `2.0.3` matches the latest GitHub release and current grammar documentation, including the `call_expression`/`member_expression` CST and ABI 15.
+
+**Consequences:**
+
+- Exact versions are pinned; no caret ranges for parser or runtime.
+- License and attribution obligations are recorded in package metadata and [`PARSER_RESEARCH.md`](PARSER_RESEARCH.md).
+- The formatter must not copy generated parser artifacts into this repository.
+- The CST contract was verified locally with `npm run phase0:probe`; generated artifacts are in `spikes/phase0-output/`.
+- A parser-only performance baseline exists at `benchmarks/results/phase0-parse-baseline.json`; formatter latency must still be measured after Phase 1.
+
+## ADR-008 — Use UTF-16 code units as canonical offsets
+
+**Status:** Decided 2026-11-30 from the Phase 0 local probe.
+
+**Decision:** Internal source spans and the public API use zero-based UTF-16 code-unit offsets. `node-tree-sitter@0.25.1` exposes `startIndex`/`endIndex` and point columns in UTF-16 code units despite documentation that calls them byte offsets. Source slices are ordinary JavaScript string slices.
+
+**Why:** The formatter consumes JavaScript strings and the parser binding already reports UTF-16 offsets. Adding a byte-offset layer would introduce conversion risk without benefit. Local verification showed a comment with `startIndex: 14`, `endIndex: 27`, and `Point.column: 14` for source with 27 UTF-16 code units, 26 Unicode code points, and 30 UTF-8 bytes.
+
+**Consequences:**
+
+- `SourceSpan` fields are `startUtf16` and `endUtf16`; `SyntaxPosition.column` is `utf16Column`.
+- No byte/UTF-16 conversion is needed between the parser adapter and formatter rules.
+- LSP conversion is limited to mapping line/character positions to UTF-16 offsets and back at the LSP boundary.
+- UTF-8 byte counts may be recorded as metadata, but must not be used as formatter offsets.
+- Unicode, emoji, CRLF, and mixed-line-ending tests remain mandatory.

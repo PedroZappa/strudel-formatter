@@ -1,0 +1,16 @@
+{
+  "name": "strudel-formatter",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Independent, syntax-aware formatter for Strudel source code",
+  "type": "commonjs",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "phase0:probe": "node spikes/phase0-parser-probe.js",
+    "phase0:bench": "node benchmarks/phase0-parse-baseline.js"
+  },
+  "dependencies": {
+    "tree-sitter": "0.25.1",
+    "tree-sitter-strudel": "2.0.3"
+  }
+}
