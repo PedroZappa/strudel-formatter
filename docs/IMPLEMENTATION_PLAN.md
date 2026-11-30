@@ -85,6 +85,8 @@ A parser contract test suite can:
 
 ## Phase 1 — Core formatting infrastructure
 
+**Status:** Complete on 2026-11-30. Core pipeline, no-op rule, unit tests, and no-op formatter baseline are implemented; see [`ADR-009`](DECISIONS.md) for approved deferrals.
+
 **Goal:** Build the pipeline with a no-op formatter, proving layout and output infrastructure before syntax rules.
 
 ### Work
@@ -130,6 +132,8 @@ A parser contract test suite can:
 - No source corruption.
 - Core unit tests pass without LSP.
 - Benchmark harness records a baseline.
+
+**Verification:** `npm test` passes 36 unit tests across layout, source, config, and API milestones. `npm run phase1:bench` wrote `benchmarks/results/phase1-noop-format-baseline.json` from the 12 stored datasets. Range formatting and profile presets remain explicitly deferred to Phase 4.
 
 ---
 

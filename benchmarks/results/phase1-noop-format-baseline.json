@@ -1,0 +1,300 @@
+{
+  "generatedAt": "2026-11-30T13:54:43.418Z",
+  "scope": "Phase 1 no-op formatter baseline; syntax rules are not implemented",
+  "hardware": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpus": 12,
+    "totalMemoryBytes": 25769803776,
+    "node": "v26.8.2"
+  },
+  "versions": {
+    "treeSitter": "0.25.1",
+    "parser": "2.0.3",
+    "parserLicense": "AGPL-3.0-only",
+    "formatter": "0.0.0"
+  },
+  "method": {
+    "warmupIterations": 3,
+    "iterations": 20,
+    "note": "Measures the full format() pipeline with no-op rules: parse, CST analysis, Doc construction, and print."
+  },
+  "workloads": [
+    {
+      "name": "small",
+      "characteristics": {
+        "sourceUtf16Length": 530,
+        "sourceBytes": 530,
+        "lineCount": 21,
+        "changed": false,
+        "diagnosticCount": 0,
+        "partial": false
+      },
+      "timingMs": {
+        "iterations": 20,
+        "minMs": 0.742458,
+        "p50Ms": 0.8321045,
+        "p95Ms": 1.04462675,
+        "p99Ms": 1.09279175,
+        "maxMs": 1.104833,
+        "meanMs": 0.8630437000000001,
+        "stddevMs": 0.09539593895397226,
+        "throughputPerSecond": 1158.6898786237591
+      },
+      "peakRssBytes": 66781184
+    },
+    {
+      "name": "large-composition",
+      "characteristics": {
+        "sourceUtf16Length": 23500,
+        "sourceBytes": 23500,
+        "lineCount": 501,
+        "changed": false,
+        "diagnosticCount": 0,
+        "partial": false
+      },
+      "timingMs": {
+        "iterations": 20,
+        "minMs": 41.191125,
+        "p50Ms": 45.5284795,
+        "p95Ms": 56.41605835,
+        "p99Ms": 62.11694526999999,
+        "maxMs": 63.542167,
+        "meanMs": 46.595239649999996,
+        "stddevMs": 4.8313536697607145,
+        "throughputPerSecond": 21.461419825533618
+      },
+      "peakRssBytes": 340623360
+    },
+    {
+      "name": "deeply-nested-calls",
+      "characteristics": {
+        "sourceUtf16Length": 402,
+        "sourceBytes": 402,
+        "lineCount": 2,
+        "changed": false,
+        "diagnosticCount": 0,
+        "partial": false
+      },
+      "timingMs": {
+        "iterations": 20,
+        "minMs": 0.994083,
+        "p50Ms": 1.061604,
+        "p95Ms": 1.182325,
+        "p99Ms": 1.1967649999999999,
+        "maxMs": 1.200375,
+        "meanMs": 1.0747958,
+        "stddevMs": 0.057939538082901566,
+        "throughputPerSecond": 930.4092926302839
+      },
+      "peakRssBytes": 342966272
+    },
+    {
+      "name": "long-method-chains",
+      "characteristics": {
+        "sourceUtf16Length": 2386,
+        "sourceBytes": 2386,
+        "lineCount": 2,
+        "changed": false,
+        "diagnosticCount": 0,
+        "partial": false
+      },
+      "timingMs": {
+        "iterations": 20,
+        "minMs": 12.229042,
+        "p50Ms": 12.963583,
+        "p95Ms": 16.55861605,
+        "p99Ms": 16.69845681,
+        "maxMs": 16.733417,
+        "meanMs": 13.439583350000001,
+        "stddevMs": 1.1343182613401883,
+        "throughputPerSecond": 74.40706857925025
+      },
+      "peakRssBytes": 356204544
+    },
+    {
+      "name": "large-mini-notation",
+      "characteristics": {
+        "sourceUtf16Length": 4009,
+        "sourceBytes": 4009,
+        "lineCount": 2,
+        "changed": false,
+        "diagnosticCount": 0,
+        "partial": false
+      },
+      "timingMs": {
+        "iterations": 20,
+        "minMs": 0.474833,
+        "p50Ms": 0.513792,
+        "p95Ms": 0.6189598000000001,
+        "p99Ms": 0.64432556,
+        "maxMs": 0.650667,
+        "meanMs": 0.5298542,
+        "stddevMs": 0.04379963997523268,
+        "throughputPerSecond": 1887.311641579891
+      },
+      "peakRssBytes": 363921408
+    },
+    {
+      "name": "many-independent-patterns",
+      "characteristics": {
+        "sourceUtf16Length": 12890,
+        "sourceBytes": 12890,
+        "lineCount": 501,
+        "changed": false,
+        "diagnosticCount": 0,
+        "partial": false
+      },
+      "timingMs": {
+        "iterations": 20,
+        "minMs": 18.147542,
+        "p50Ms": 18.990958,
+        "p95Ms": 23.81065565,
+        "p99Ms": 28.218498329999992,
+        "maxMs": 29.320459,
+        "meanMs": 20.4937667,
+        "stddevMs": 2.7004262701643067,
+        "throughputPerSecond": 48.795324677917804
+      },
+      "peakRssBytes": 420397056
+    },
+    {
+      "name": "large-arrays-and-objects",
+      "characteristics": {
+        "sourceUtf16Length": 7701,
+        "sourceBytes": 7701,
+        "lineCount": 3,
+        "changed": false,
+        "diagnosticCount": 0,
+        "partial": false
+      },
+      "timingMs": {
+        "iterations": 20,
+        "minMs": 9.433416,
+        "p50Ms": 9.7069165,
+        "p95Ms": 13.40370385,
+        "p99Ms": 13.61834077,
+        "maxMs": 13.672,
+        "meanMs": 10.499537449999998,
+        "stddevMs": 1.4691535117866164,
+        "throughputPerSecond": 95.24229088777622
+      },
+      "peakRssBytes": 447889408
+    },
+    {
+      "name": "comment-heavy",
+      "characteristics": {
+        "sourceUtf16Length": 22280,
+        "sourceBytes": 22280,
+        "lineCount": 1001,
+        "changed": false,
+        "diagnosticCount": 0,
+        "partial": false
+      },
+      "timingMs": {
+        "iterations": 20,
+        "minMs": 19.711583,
+        "p50Ms": 20.154042,
+        "p95Ms": 24.3710027,
+        "p99Ms": 24.48376694,
+        "maxMs": 24.511958,
+        "meanMs": 21.5061605,
+        "stddevMs": 1.9285027690856837,
+        "throughputPerSecond": 46.49830452069769
+      },
+      "peakRssBytes": 505430016
+    },
+    {
+      "name": "incomplete-source",
+      "characteristics": {
+        "sourceUtf16Length": 5800,
+        "sourceBytes": 5800,
+        "lineCount": 601,
+        "changed": false,
+        "diagnosticCount": 4,
+        "partial": true
+      },
+      "timingMs": {
+        "iterations": 20,
+        "minMs": 9.745208,
+        "p50Ms": 9.884875000000001,
+        "p95Ms": 38.78845895000001,
+        "p99Ms": 47.963558189999986,
+        "maxMs": 50.257333,
+        "meanMs": 13.742443750000003,
+        "stddevMs": 10.408923951012838,
+        "throughputPerSecond": 72.76726164514952
+      },
+      "peakRssBytes": 548388864
+    },
+    {
+      "name": "syntax-error-heavy",
+      "characteristics": {
+        "sourceUtf16Length": 4000,
+        "sourceBytes": 4000,
+        "lineCount": 201,
+        "changed": false,
+        "diagnosticCount": 102,
+        "partial": true
+      },
+      "timingMs": {
+        "iterations": 20,
+        "minMs": 9.780667,
+        "p50Ms": 9.972125,
+        "p95Ms": 13.888680950000001,
+        "p99Ms": 14.631169789999998,
+        "maxMs": 14.816792,
+        "meanMs": 10.73107295,
+        "stddevMs": 1.6048501071993444,
+        "throughputPerSecond": 93.18732662235793
+      },
+      "peakRssBytes": 571670528
+    },
+    {
+      "name": "long-multiline-expressions",
+      "characteristics": {
+        "sourceUtf16Length": 1398,
+        "sourceBytes": 1398,
+        "lineCount": 103,
+        "changed": false,
+        "diagnosticCount": 0,
+        "partial": false
+      },
+      "timingMs": {
+        "iterations": 20,
+        "minMs": 2.525416,
+        "p50Ms": 2.6105625,
+        "p95Ms": 3.500681250000002,
+        "p99Ms": 5.684636249999996,
+        "maxMs": 6.230625,
+        "meanMs": 2.8496895000000007,
+        "stddevMs": 0.7983506846072407,
+        "throughputPerSecond": 350.9154242944713
+      },
+      "peakRssBytes": 579747840
+    },
+    {
+      "name": "real-world",
+      "characteristics": {
+        "sourceUtf16Length": 7500,
+        "sourceBytes": 7500,
+        "lineCount": 101,
+        "changed": false,
+        "diagnosticCount": 0,
+        "partial": false
+      },
+      "timingMs": {
+        "iterations": 20,
+        "minMs": 14.542708,
+        "p50Ms": 14.920479499999999,
+        "p95Ms": 18.9134482,
+        "p99Ms": 18.99182244,
+        "maxMs": 19.011416,
+        "meanMs": 16.032912449999998,
+        "stddevMs": 1.8124928596025276,
+        "throughputPerSecond": 62.37169965959617
+      },
+      "peakRssBytes": 620511232
+    }
+  ]
+}

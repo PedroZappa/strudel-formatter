@@ -1,14 +1,15 @@
 # Strudel Formatter Documentation
 
-**Status:** Phase 0 complete. No formatter implementation exists in this repository yet.
+**Status:** Phase 1 complete. The core formatter pipeline exists with no-op formatting rules; syntax rules begin in Phase 2.
 
 **Authoritative requirements:** [`SPEC.md`](../SPEC.md). If this documentation and `SPEC.md` disagree, `SPEC.md` wins until the specification is explicitly amended.
 
 ## Current repository facts
 
-- The repository contains `SPEC.md`, `LICENSE`, this documentation set, pinned parser dependencies, a Phase 0 probe, and a parser-only benchmark baseline.
-- There is no formatter source tree, formatter test suite, or LSP integration yet.
-- Phase 0 verified the parser contract; Phase 1 can now implement core infrastructure.
+- The repository contains `SPEC.md`, `LICENSE`, this documentation set, pinned parser and toolchain dependencies, a Phase 0 probe, and parser-only and no-op formatter baselines.
+- `src/` contains the Phase 1 core pipeline and a no-op rule. Syntax-specific rules, range formatting, profiles, and LSP integration are not implemented yet.
+- `tests/unit/` contains Phase 1 layout, source, config, and API tests that run without LSP.
+- Phase 0 verified the parser contract; Phase 1 built and verified the core infrastructure.
 
 ## Core implementation decisions
 

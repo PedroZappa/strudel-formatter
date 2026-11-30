@@ -1,6 +1,6 @@
 # Public API
 
-**Status:** Frozen at Phase 0 on 2026-11-30 for Phase 1 implementation. Details may be refined before release only through an explicit API decision.
+**Status:** Frozen at Phase 0 on 2026-11-30. Refined during Phase 1 by an explicit decision allowing partial nested configuration objects; see [`ADR-009`](DECISIONS.md).
 
 The public API must work without LSP, editor processes, filesystem access, or Strudel runtime execution.
 
@@ -8,19 +8,26 @@ The public API must work without LSP, editor processes, filesystem access, or St
 
 ```ts
 export interface Formatter {
-  format(source: string, options?: Partial<FormatConfig>): FormatResult;
+  format(source: string, options?: PartialFormatConfig): FormatResult;
   formatRange(
     source: string,
     range: SourceRange,
-    options?: Partial<FormatConfig>
+    options?: PartialFormatConfig
   ): FormatResult;
-  check(source: string, options?: Partial<FormatConfig>): FormatCheckResult;
+  check(source: string, options?: PartialFormatConfig): FormatCheckResult;
 }
 
-export function createFormatter(options?: Partial<FormatConfig>): Formatter;
+export function createFormatter(options?: PartialFormatConfig): Formatter;
+
+export type PartialFormatConfig = Partial<
+  Omit<FormatConfig, "blankLines" | "miniNotation">
+> & {
+  blankLines?: Partial<FormatConfig["blankLines"]>;
+  miniNotation?: Partial<FormatConfig["miniNotation"]>;
+};
 ```
 
-`createFormatter` pre-validates and stores defaults. Per-call options override instance options after validation.
+`Partial<FormatConfig>` values remain assignable to `PartialFormatConfig`. Nested objects may contain only the fields being overridden. `createFormatter` pre-validates and stores defaults. Per-call options override instance options after validation.
 
 ## Source ranges
 
@@ -107,6 +114,8 @@ export class FormatterParserError extends Error {}
 ```
 
 Never swallow exceptions. Parse errors are data; implementation failures are exceptions.
+
+Phase 1 implements the table above except range formatting: `formatRange` always throws `FormatterInternalError` with a Phase 4 message. The `RANGE_NOT_SAFE` behavior remains the Phase 4 contract. Profile values are validated, but profile presets are not applied until Phase 4; see [`ADR-009`](DECISIONS.md).
 
 ## Idempotency and determinism
 

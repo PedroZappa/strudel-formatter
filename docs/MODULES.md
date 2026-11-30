@@ -1,6 +1,6 @@
 # Modules and Internal Interfaces
 
-**Status:** Planned. Paths are a proposal for this repository as a standalone formatter module. If this repository is later merged into a monorepo, keep the same internal boundaries and move the tree under the appropriate package.
+**Status:** Phase 1 core modules implemented; syntax rule, range, Strudel-specific, and debug modules remain planned. Paths follow this repository as a standalone formatter module. If this repository is later merged into a monorepo, keep the same internal boundaries and move the tree under the appropriate package.
 
 ## Planned file layout
 

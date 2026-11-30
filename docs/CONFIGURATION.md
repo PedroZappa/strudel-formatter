@@ -1,6 +1,6 @@
 # Configuration
 
-**Status:** Planned. Defaults follow `SPEC.md` section 7 unless noted.
+**Status:** Defaults and validation implemented in Phase 1. Profile presets are deferred to Phase 4. Defaults follow `SPEC.md` section 7 unless noted.
 
 ## Type
 
@@ -35,7 +35,16 @@ export interface FormatConfig {
 
   profile: "standard" | "compact" | "expanded" | "preserve";
 }
+
+export type PartialFormatConfig = Partial<
+  Omit<FormatConfig, "blankLines" | "miniNotation">
+> & {
+  blankLines?: Partial<FormatConfig["blankLines"]>;
+  miniNotation?: Partial<FormatConfig["miniNotation"]>;
+};
 ```
+
+Public formatter options use `PartialFormatConfig`, so nested objects may contain only overridden fields. Values that satisfy `Partial<FormatConfig>` remain valid. Runtime validation still rejects unknown fields and invalid values.
 
 ## Default configuration
 
@@ -97,7 +106,7 @@ The option exists for forward compatibility, but v1 validators reject `false` wi
 
 ## Profiles
 
-Profiles are configuration presets, not separate engines.
+Profiles are configuration presets, not separate engines. Phase 1 accepts and validates the `profile` value but does not apply presets; presets are Phase 4 work.
 
 | Profile | Intent |
 |---|---|
@@ -124,7 +133,7 @@ Rules:
 - enum values must be exact strings;
 - nested objects must have the documented shape;
 - unknown options are rejected by default;
-- `miniNotation.preserveContent: false` is rejected in v1;
+- `miniNotation.preserveContent: false` is rejected in v1; omitting `miniNotation` or `preserveContent` means no override;
 - `useTabs: true` with unsupported tab handling is rejected, not coerced;
 - profile-specific overrides must still satisfy global validation.
 

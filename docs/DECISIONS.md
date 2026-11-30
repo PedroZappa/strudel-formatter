@@ -104,3 +104,19 @@ This document records the decisions that must be enforced before implementation.
 - LSP conversion is limited to mapping line/character positions to UTF-16 offsets and back at the LSP boundary.
 - UTF-8 byte counts may be recorded as metadata, but must not be used as formatter offsets.
 - Unicode, emoji, CRLF, and mixed-line-ending tests remain mandatory.
+
+## ADR-009 — Phase 1 toolchain and deferred API behavior
+
+**Status:** Decided 2026-11-30.
+
+**Decision:** Use `typescript@5.9.3` and `@types/node@26.6.11` as exact-pinned dev dependencies, compile with `tsc`, and test with Node's built-in `node:test` runner. Keep `formatRange` present but throwing a clear `FormatterInternalError` until Phase 4. Accept and validate `profile` in Phase 1, defaulting to `standard`, without applying profile presets until Phase 4. Refine the public option type from `Partial<FormatConfig>` to `PartialFormatConfig` so nested objects may be partial while runtime validation remains strict.
+
+**Why:** The user approved this toolchain and these deferrals before Phase 1 implementation. Requiring complete nested configuration objects would make the documented partial merge behavior needlessly awkward in TypeScript, while still allowing invalid values to be rejected at runtime.
+
+**Consequences:**
+
+- Exact dev dependency pins are recorded in `package.json` and `package-lock.json`; no test framework dependency was added.
+- Per-call and instance options share the same `PartialFormatConfig` type and validation rules.
+- `formatRange` throws until Phase 4; callers must not rely on it for partial formatting yet.
+- Profiles are machine-validated but have no layout effect in Phase 1.
+- Phase 1 records a no-op formatter baseline; formatter latency targets remain unevaluated until syntax rules exist.
