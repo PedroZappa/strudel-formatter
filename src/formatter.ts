@@ -24,7 +24,11 @@ import { assertValidSourceRange } from "./source/ranges";
 import { createSourceDocument } from "./source/source-document";
 import { renderLineEnding } from "./source/line-endings";
 import { analyzeSyntaxErrors, type SyntaxAnalysis } from "./syntax/error-regions";
-import type { ProtectedRegion } from "./syntax/protected-ranges";
+import { analyzeComments } from "./syntax/comments";
+import {
+  collectProtectedRegions,
+  protectedRangeMap,
+} from "./syntax/protected-ranges";
 
 import formatterPackage from "../package.json";
 
@@ -115,8 +119,11 @@ function formatDocument(source: string, config: ResolvedFormatConfig): FormatRes
     config,
     source: document,
     cst,
-    protectedRanges: buildProtectedRangeMap(analysis.regions),
-    comments: new Map(),
+    protectedRanges: protectedRangeMap([
+      ...analysis.regions,
+      ...collectProtectedRegions(cst),
+    ]),
+    comments: analyzeComments(cst, document),
     metadata: {},
     diagnostics: sink,
   };
@@ -149,16 +156,6 @@ function makeResult(
       formatterVersion: FORMATTER_VERSION,
     },
   };
-}
-
-function buildProtectedRangeMap(
-  regions: readonly ProtectedRegion[],
-): ReadonlyMap<number, ProtectedRegion> {
-  const map = new Map<number, ProtectedRegion>();
-  for (const region of regions) {
-    map.set(region.span.startUtf16, region);
-  }
-  return map;
 }
 
 function assertStringSource(source: unknown): asserts source is string {
