@@ -9,6 +9,7 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "npm run build && node --test .build/tests",
+    "next": "node scripts/next-todo.js",
     "phase0:probe": "node spikes/phase0-parser-probe.js",
     "phase0:bench": "node benchmarks/phase0-parse-baseline.js",
     "phase1:bench": "npm run build && node benchmarks/phase1-noop-baseline.js"

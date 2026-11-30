@@ -2,6 +2,8 @@
 
 This plan turns `SPEC.md` into concrete modules, interfaces, dependencies, and testable milestones. It is a plan, not a claim of implementation.
 
+**Task tracking:** Actionable items are checkbox lists. Run `npm run next` (or `make next`) to print the first unchecked item in phase order; mark an item `[x]` only after its verification is recorded.
+
 ## Phase dependency overview
 
 ```text
@@ -40,14 +42,14 @@ Phases 4 and 5 may overlap only after Phase 3 acceptance. Formatter tests never 
 
 ### Work
 
-- Inspected the repository before any tooling was added.
-- Resolved package identity, version, license, ABI, and runtime compatibility.
-- Installed the approved parser package and verified native load.
-- Dumped and reviewed `node-types.json`; confirmed node kinds and fields.
-- Probed source positions, Unicode handling, CRLF, comments, templates, and errors.
-- Mapped supported syntax constructs to planned rules.
-- Froze `Formatter`, `FormatResult`, `SourceRange`, `FormatConfig`, `SourceDocument`, `CstView`, and `Doc` interfaces.
-- Created 12 stored benchmark datasets and a parser-only baseline harness.
+- [x] Inspected the repository before any tooling was added.
+- [x] Resolved package identity, version, license, ABI, and runtime compatibility.
+- [x] Installed the approved parser package and verified native load.
+- [x] Dumped and reviewed `node-types.json`; confirmed node kinds and fields.
+- [x] Probed source positions, Unicode handling, CRLF, comments, templates, and errors.
+- [x] Mapped supported syntax constructs to planned rules.
+- [x] Froze `Formatter`, `FormatResult`, `SourceRange`, `FormatConfig`, `SourceDocument`, `CstView`, and `Doc` interfaces.
+- [x] Created 12 stored benchmark datasets and a parser-only baseline harness.
 
 ### Modules touched
 
@@ -68,18 +70,18 @@ Phases 4 and 5 may overlap only after Phase 3 acceptance. Formatter tests never 
 
 A parser contract test suite can:
 
-- load the pinned parser;
-- parse representative valid and incomplete Strudel snippets;
-- assert expected node kinds and fields;
-- assert UTF-16 code-unit ranges;
-- print a CST for debugging.
+- [x] load the pinned parser;
+- [x] parse representative valid and incomplete Strudel snippets;
+- [x] assert expected node kinds and fields;
+- [x] assert UTF-16 code-unit ranges;
+- [x] print a CST for debugging.
 
 ### Exit criteria
 
-- All Phase 0 checklist items in `PARSER_RESEARCH.md` are complete.
-- Package/license/version decision is approved.
-- Interfaces are frozen and documented.
-- Parser gaps are listed with preservation or upstream-action decisions.
+- [x] All Phase 0 checklist items in `PARSER_RESEARCH.md` are complete.
+- [x] Package/license/version decision is approved.
+- [x] Interfaces are frozen and documented.
+- [x] Parser gaps are listed with preservation or upstream-action decisions.
 
 ---
 
@@ -91,13 +93,13 @@ A parser contract test suite can:
 
 ### Work
 
-- Implement `SourceDocument` and offset conversion.
-- Implement parser adapter and `CstView`.
-- Implement config schema, defaults, validation, and resolution.
-- Implement `Doc` union, builders, and deterministic printer.
-- Implement public `createFormatter`, `format`, and result/diagnostic types.
-- Implement CST traversal and baseline error-region detection.
-- Implement a no-op rule that emits verbatim source through `Doc`.
+- [x] Implement `SourceDocument` and offset conversion.
+- [x] Implement parser adapter and `CstView`.
+- [x] Implement config schema, defaults, validation, and resolution.
+- [x] Implement `Doc` union, builders, and deterministic printer.
+- [x] Implement public `createFormatter`, `format`, and result/diagnostic types.
+- [x] Implement CST traversal and baseline error-region detection.
+- [x] Implement a no-op rule that emits verbatim source through `Doc`.
 
 ### Modules touched
 
@@ -119,19 +121,19 @@ A parser contract test suite can:
 
 ### Testable milestones
 
-1. **Round-trip milestone:** valid source formatted with default no-op rules equals input exactly.
-2. **Printer milestone:** synthetic `Doc` trees produce expected indentation, groups, hard/soft breaks, alignment, line suffixes, and empty lines.
-3. **Offset milestone:** UTF-16 offset and line/column helpers pass Unicode, emoji, LF, CRLF, and mixed-line-ending tests.
-4. **Config milestone:** invalid configs throw before parsing; valid configs resolve deterministically.
-5. **API milestone:** result types distinguish success, syntax diagnostics, partial output, invalid config, and internal failure.
+- [x] **Round-trip milestone:** valid source formatted with default no-op rules equals input exactly.
+- [x] **Printer milestone:** synthetic `Doc` trees produce expected indentation, groups, hard/soft breaks, alignment, line suffixes, and empty lines.
+- [x] **Offset milestone:** UTF-16 offset and line/column helpers pass Unicode, emoji, LF, CRLF, and mixed-line-ending tests.
+- [x] **Config milestone:** invalid configs throw before parsing; valid configs resolve deterministically.
+- [x] **API milestone:** result types distinguish success, syntax diagnostics, partial output, invalid config, and internal failure.
 
 ### Exit criteria
 
-- Deterministic output.
-- Basic idempotency.
-- No source corruption.
-- Core unit tests pass without LSP.
-- Benchmark harness records a baseline.
+- [x] Deterministic output.
+- [x] Basic idempotency.
+- [x] No source corruption.
+- [x] Core unit tests pass without LSP.
+- [x] Benchmark harness records a baseline.
 
 **Verification:** `npm test` passes 36 unit tests across layout, source, config, and API milestones. `npm run phase1:bench` wrote `benchmarks/results/phase1-noop-format-baseline.json` from the 12 stored datasets. Range formatting and profile presets remain explicitly deferred to Phase 4.
 
@@ -143,13 +145,13 @@ A parser contract test suite can:
 
 ### Work
 
-- Implement rule dispatch.
-- Implement whitespace and operator spacing.
-- Implement indentation and block layout.
-- Implement calls, arrays, objects, parentheses, string preservation, comments, blank lines, and line wrapping.
-- Implement configurable trailing commas, semicolons, bracket spacing, arrow parentheses, and quote policy.
-- Implement comment attachment and protected string handling.
-- Expand fixture corpus.
+- [ ] Implement rule dispatch.
+- [ ] Implement whitespace and operator spacing.
+- [ ] Implement indentation and block layout.
+- [ ] Implement calls, arrays, objects, parentheses, string preservation, comments, blank lines, and line wrapping.
+- [ ] Implement configurable trailing commas, semicolons, bracket spacing, arrow parentheses, and quote policy.
+- [ ] Implement comment attachment and protected string handling.
+- [ ] Expand fixture corpus.
 
 ### Modules touched
 
@@ -174,24 +176,22 @@ A parser contract test suite can:
 
 ### Testable milestones
 
-| Milestone | Tests |
-|---|---|
-| Whitespace/operators | Unit tests per operator and token spacing |
-| Indentation | Nested calls, arrays, objects, blocks, parenthesized expressions |
-| Containers | Single-line vs multiline groups under `printWidth` |
-| Strings | Verbatim content preservation; safe quote conversion only |
-| Comments | Line, block, documentation, between expressions, in arguments, near chains |
-| Blank lines | Configurable maximum and top-level preservation |
-| Fixtures | Exact expected output snapshots |
-| Idempotency | Every fixture satisfies `format(format(x)) === format(x)` |
-| Preservation | Normalized CSTs and literal/comment inventories unchanged |
+- [ ] **Whitespace/operators** — Unit tests per operator and token spacing
+- [ ] **Indentation** — Nested calls, arrays, objects, blocks, parenthesized expressions
+- [ ] **Containers** — Single-line vs multiline groups under `printWidth`
+- [ ] **Strings** — Verbatim content preservation; safe quote conversion only
+- [ ] **Comments** — Line, block, documentation, between expressions, in arguments, near chains
+- [ ] **Blank lines** — Configurable maximum and top-level preservation
+- [ ] **Fixtures** — Exact expected output snapshots
+- [ ] **Idempotency** — Every fixture satisfies `format(format(x)) === format(x)`
+- [ ] **Preservation** — Normalized CSTs and literal/comment inventories unchanged
 
 ### Exit criteria
 
-- Comprehensive fixture corpus exists.
-- All fixtures are idempotent.
-- No string or comment content is silently changed.
-- Initial performance targets are measured, not assumed.
+- [ ] Comprehensive fixture corpus exists.
+- [ ] All fixtures are idempotent.
+- [ ] No string or comment content is silently changed.
+- [ ] Initial performance targets are measured, not assumed.
 
 ---
 
@@ -201,12 +201,12 @@ A parser contract test suite can:
 
 ### Work
 
-- Flatten nested call/member CST shapes into internal chain views without changing source order.
-- Implement `chainStyle` layouts: preserve, leading-dot, compact.
-- Implement nested chains, chains in arguments, arrays, objects, and parenthesized receivers.
-- Implement composition metadata as an extensible list, not scattered function-name checks.
-- Implement mini-notation protection and template substitution formatting.
-- Verify unknown/user-defined functions use generic call rules.
+- [ ] Flatten nested call/member CST shapes into internal chain views without changing source order.
+- [ ] Implement `chainStyle` layouts: preserve, leading-dot, compact.
+- [ ] Implement nested chains, chains in arguments, arrays, objects, and parenthesized receivers.
+- [ ] Implement composition metadata as an extensible list, not scattered function-name checks.
+- [ ] Implement mini-notation protection and template substitution formatting.
+- [ ] Verify unknown/user-defined functions use generic call rules.
 
 ### Modules touched
 
@@ -224,19 +224,19 @@ A parser contract test suite can:
 
 ### Testable milestones
 
-1. **Chain milestone:** short chains stay compact; long chains break consistently; chain ordering is unchanged.
-2. **Nesting milestone:** chains inside calls, arrays, objects, and parentheses format correctly.
-3. **Composition milestone:** known composition functions receive layout hints where justified; unknown functions still format safely.
-4. **Pattern milestone:** every mini-notation fixture preserves pattern content verbatim.
-5. **Template milestone:** literal template text is preserved; `${...}` expressions are formatted.
+- [ ] **Chain milestone:** short chains stay compact; long chains break consistently; chain ordering is unchanged.
+- [ ] **Nesting milestone:** chains inside calls, arrays, objects, and parentheses format correctly.
+- [ ] **Composition milestone:** known composition functions receive layout hints where justified; unknown functions still format safely.
+- [ ] **Pattern milestone:** every mini-notation fixture preserves pattern content verbatim.
+- [ ] **Template milestone:** literal template text is preserved; `${...}` expressions are formatted.
 
 ### Exit criteria
 
-- Representative real-world Strudel code formats correctly.
-- No musical pattern content changes.
-- Complex compositions remain readable.
-- Unknown functions are supported by generic rules.
-- No rule imports semantic analysis.
+- [ ] Representative real-world Strudel code formats correctly.
+- [ ] No musical pattern content changes.
+- [ ] Complex compositions remain readable.
+- [ ] Unknown functions are supported by generic rules.
+- [ ] No rule imports semantic analysis.
 
 ---
 
@@ -246,13 +246,13 @@ A parser contract test suite can:
 
 ### Work
 
-- Implement smallest safe enclosing syntax region selection.
-- Implement full-document and range formatting on the same engine.
-- Implement `strict`, `safe`, and `best-effort` error policies.
-- Implement partial-source preservation and diagnostics.
-- Implement profiles as config presets.
-- Decide and document ignore-directive support before implementation.
-- Add advanced line-breaking strategies only where fixtures justify them.
+- [ ] Implement smallest safe enclosing syntax region selection.
+- [ ] Implement full-document and range formatting on the same engine.
+- [ ] Implement `strict`, `safe`, and `best-effort` error policies.
+- [ ] Implement partial-source preservation and diagnostics.
+- [ ] Implement profiles as config presets.
+- [ ] Decide and document ignore-directive support before implementation.
+- [ ] Add advanced line-breaking strategies only where fixtures justify them.
 
 ### Modules touched
 
@@ -269,21 +269,19 @@ A parser contract test suite can:
 
 ### Testable milestones
 
-| Milestone | Tests |
-|---|---|
-| Range boundaries | Selection inside calls, arrays, objects, comments, nested chains |
-| Range safety | No unrelated source changes |
-| Recovery | Incomplete calls, strings, delimiters, expressions, templates |
-| Error policies | `strict` refuses unsafe changes; `safe` preserves unknown regions; `best-effort` reports uncertainty |
-| Profiles | Presets alter configuration only, not engine behavior |
-| Ignore directives | Matching, unmatched, and malformed directives behave predictably |
+- [ ] **Range boundaries** — Selection inside calls, arrays, objects, comments, nested chains
+- [ ] **Range safety** — No unrelated source changes
+- [ ] **Recovery** — Incomplete calls, strings, delimiters, expressions, templates
+- [ ] **Error policies** — `strict` refuses unsafe changes; `safe` preserves unknown regions; `best-effort` reports uncertainty
+- [ ] **Profiles** — Presets alter configuration only, not engine behavior
+- [ ] **Ignore directives** — Matching, unmatched, and malformed directives behave predictably
 
 ### Exit criteria
 
-- Safe range boundaries.
-- Robust malformed-source handling.
-- No modification of unrelated source.
-- `partial` and diagnostics accurately describe output.
+- [ ] Safe range boundaries.
+- [ ] Robust malformed-source handling.
+- [ ] No modification of unrelated source.
+- [ ] `partial` and diagnostics accurately describe output.
 
 ---
 
@@ -293,13 +291,13 @@ A parser contract test suite can:
 
 ### Work
 
-- Add an LSP adapter outside the formatter module.
-- Implement `textDocument/formatting` and `textDocument/rangeFormatting`.
-- Resolve editor/workspace/document configuration in precedence order.
-- Convert LSP UTF-16 positions to formatter ranges.
-- Convert formatter output to text edits.
-- Advertise only implemented capabilities.
-- Handle current document version, cancellation, and multiple concurrent requests.
+- [ ] Add an LSP adapter outside the formatter module.
+- [ ] Implement `textDocument/formatting` and `textDocument/rangeFormatting`.
+- [ ] Resolve editor/workspace/document configuration in precedence order.
+- [ ] Convert LSP UTF-16 positions to formatter ranges.
+- [ ] Convert formatter output to text edits.
+- [ ] Advertise only implemented capabilities.
+- [ ] Handle current document version, cancellation, and multiple concurrent requests.
 
 ### Modules touched
 
@@ -313,19 +311,19 @@ A parser contract test suite can:
 
 ### Testable milestones
 
-1. Full-document formatting request returns valid text edits.
-2. Range formatting request uses the formatter range engine.
-3. Configuration request precedence is observable in tests.
-4. Unicode positions convert correctly.
-5. Stale document versions are not formatted.
-6. Cancellation leaves no inconsistent state.
+- [ ] Full-document formatting request returns valid text edits.
+- [ ] Range formatting request uses the formatter range engine.
+- [ ] Configuration request precedence is observable in tests.
+- [ ] Unicode positions convert correctly.
+- [ ] Stale document versions are not formatted.
+- [ ] Cancellation leaves no inconsistent state.
 
 ### Exit criteria
 
-- Correct capability advertisement.
-- Integration works with the target editor workflow.
-- No editor-specific logic exists in formatter source.
-- Formatter test suite still runs without launching LSP.
+- [ ] Correct capability advertisement.
+- [ ] Integration works with the target editor workflow.
+- [ ] No editor-specific logic exists in formatter source.
+- [ ] Formatter test suite still runs without launching LSP.
 
 ---
 
@@ -335,13 +333,13 @@ A parser contract test suite can:
 
 ### Work
 
-- Implement benchmark suites for all datasets in `SPEC.md` section 13.3.
-- Record hardware, runtime, parser version, formatter version, and dataset characteristics.
-- Track P50, P95, P99, mean, min, max, stddev, throughput, and memory.
-- Add property-based tests for idempotency, determinism, preservation, and range safety.
-- Add fuzz tests for malformed and Unicode-heavy input.
-- Profile large documents and long chains.
-- Establish regression baselines and configurable thresholds.
+- [ ] Implement benchmark suites for all datasets in `SPEC.md` section 13.3.
+- [ ] Record hardware, runtime, parser version, formatter version, and dataset characteristics.
+- [ ] Track P50, P95, P99, mean, min, max, stddev, throughput, and memory.
+- [ ] Add property-based tests for idempotency, determinism, preservation, and range safety.
+- [ ] Add fuzz tests for malformed and Unicode-heavy input.
+- [ ] Profile large documents and long chains.
+- [ ] Establish regression baselines and configurable thresholds.
 
 ### Modules touched
 
@@ -357,21 +355,21 @@ A parser contract test suite can:
 
 ### Testable milestones
 
-| Workload target from `SPEC.md` | Goal |
-|---|---:|
-| ≤100 lines | P95 < 10 ms |
-| ≤1,000 lines | P95 < 50 ms |
-| ≤5,000 lines | P95 < 200 ms |
-| ≤10,000 lines | P95 < 500 ms |
+Workload targets from `SPEC.md` section 13.3:
+
+- [ ] **≤100 lines** — P95 < 10 ms
+- [ ] **≤1,000 lines** — P95 < 50 ms
+- [ ] **≤5,000 lines** — P95 < 200 ms
+- [ ] **≤10,000 lines** — P95 < 500 ms
 
 Targets are initial engineering goals; deviations must be documented with evidence.
 
 ### Exit criteria
 
-- No known crash-inducing input.
-- No critical correctness regressions.
-- Stable benchmark baselines are stored.
-- Regression detection reports percentile changes and avoids insignificant noise.
+- [ ] No known crash-inducing input.
+- [ ] No critical correctness regressions.
+- [ ] Stable benchmark baselines are stored.
+- [ ] Regression detection reports percentile changes and avoids insignificant noise.
 
 ---
 
@@ -381,20 +379,20 @@ Targets are initial engineering goals; deviations must be documented with eviden
 
 ### Work
 
-- Complete API documentation.
-- Complete configuration reference and formatting rule specification.
-- Publish fixture corpus and known limitations.
-- Publish benchmark report.
-- Document LSP integration boundary.
-- Version formatter and parser compatibility explicitly.
-- Verify all acceptance criteria in `SPEC.md` section 22.
+- [ ] Complete API documentation.
+- [ ] Complete configuration reference and formatting rule specification.
+- [ ] Publish fixture corpus and known limitations.
+- [ ] Publish benchmark report.
+- [ ] Document LSP integration boundary.
+- [ ] Version formatter and parser compatibility explicitly.
+- [ ] Verify all acceptance criteria in `SPEC.md` section 22.
 
 ### Exit criteria
 
-- Every mandatory acceptance criterion is met or the release is not declared production-ready.
-- Every discovered bug has a permanent regression test.
-- Documentation matches actual behavior.
-- Versioned release includes parser version constraints and license information.
+- [ ] Every mandatory acceptance criterion is met or the release is not declared production-ready.
+- [ ] Every discovered bug has a permanent regression test.
+- [ ] Documentation matches actual behavior.
+- [ ] Versioned release includes parser version constraints and license information.
 
 ## Definition of done for each formatting rule
 

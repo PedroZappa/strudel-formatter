@@ -43,7 +43,7 @@ D = $(shell tput sgr0 2>/dev/null)
 _SUCCESS = [$(GRN)SUCCESS$(D)]
 _INFO    = [$(BLU)INFO$(D)]
 
-.PHONY: all build typecheck test test-filtered phase0-probe phase0-bench phase1-bench benchmarks check-commands verify ci install-dev clean docs docs-open help
+.PHONY: all build typecheck test test-filtered next phase0-probe phase0-bench phase1-bench benchmarks check-commands verify ci install-dev clean docs docs-open help
 
 #==============================================================================#
 #                                  RULES                                       #
@@ -72,6 +72,9 @@ test-filtered: build	## Run tests matching FILTER=regex
 	@echo "$(YEL)Running tests matching '$(FILTER)'...$(D)"
 	@$(NODE) --test $(if $(FILTER),--test-name-pattern "$(FILTER)",) $(BUILD_DIR)/$(TEST_DIR)
 	@echo "$(YEL)* $(_SUCCESS) Filtered tests completed$(D)"
+
+next:	## Print the next unchecked task from docs/IMPLEMENTATION_PLAN.md
+	@$(NODE) scripts/next-todo.js
 
 ##@ Benchmarking Rules 📊
 
