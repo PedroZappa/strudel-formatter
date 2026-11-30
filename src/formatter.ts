@@ -18,7 +18,7 @@ import type {
 import { printDoc } from "./layout/printer";
 import { createCstView } from "./parser/cst-view";
 import { PARSER_VERSION, parseStrudel } from "./parser/strudel-parser";
-import { noopRule } from "./rules/noop";
+import { createBootstrapDispatch, formatNode } from "./rules/dispatch";
 import type { DiagnosticSink, RuleContext } from "./rules/types";
 import { assertValidSourceRange } from "./source/ranges";
 import { createSourceDocument } from "./source/source-document";
@@ -29,6 +29,7 @@ import type { ProtectedRegion } from "./syntax/protected-ranges";
 import formatterPackage from "../package.json";
 
 const FORMATTER_VERSION: string = formatterPackage.version;
+const RULE_DISPATCH = createBootstrapDispatch();
 
 export function createFormatter(options?: PartialFormatConfig): Formatter {
   const instanceConfig = resolveConfig(options);
@@ -120,7 +121,7 @@ function formatDocument(source: string, config: ResolvedFormatConfig): FormatRes
     diagnostics: sink,
   };
 
-  const doc = noopRule(cst.root, context);
+  const doc = formatNode(cst.root, context, RULE_DISPATCH);
   const rendered = printDoc(doc, {
     printWidth: config.printWidth,
     tabWidth: config.tabWidth,
@@ -129,7 +130,7 @@ function formatDocument(source: string, config: ResolvedFormatConfig): FormatRes
   });
 
   if (rendered !== source) {
-    throw new FormatterInternalError("No-op formatter changed the source text");
+    throw new FormatterInternalError("Bootstrap formatter changed the source text");
   }
 
   return makeResult(source, rendered, [...diagnostics, ...emittedDiagnostics], analysis);

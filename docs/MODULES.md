@@ -252,7 +252,7 @@ export interface RuleDispatch {
 }
 ```
 
-Unknown node kinds return `undefined`; the dispatcher emits verbatim source and records an `UNSUPPORTED_SYNTAX` diagnostic. Unknown syntax must never be dropped.
+Unknown node kinds return `undefined`; the dispatcher emits verbatim source and records an `UNSUPPORTED_SYNTAX` warning with the node's UTF-16 span. Unknown syntax must never be dropped. See [`ADR-010`](DECISIONS.md).
 
 ## Parser node mapping
 

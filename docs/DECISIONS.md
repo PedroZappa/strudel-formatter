@@ -120,3 +120,18 @@ This document records the decisions that must be enforced before implementation.
 - `formatRange` throws until Phase 4; callers must not rely on it for partial formatting yet.
 - Profiles are machine-validated but have no layout effect in Phase 1.
 - Phase 1 records a no-op formatter baseline; formatter latency targets remain unevaluated until syntax rules exist.
+
+## ADR-010 — Bootstrap rule dispatch with no-op rules
+
+**Status:** Decided 2026-11-30.
+
+**Decision:** Bootstrap Phase 2 rule dispatch by registering all 40 named node kinds verified in Phase 0 to the temporary no-op rule. Wire `formatDocument` through the dispatcher. `formatNode` emits verbatim source and records `UNSUPPORTED_SYNTAX` with `warning` severity only for genuinely unregistered node kinds.
+
+**Why:** The user chose this bootstrap so valid and incomplete source remains unchanged and free of spurious unsupported-syntax warnings while fundamental rules are implemented incrementally. Explicit registrations make the remaining real rules visible.
+
+**Consequences:**
+
+- `KNOWN_NAMED_NODE_KINDS` is checked against the stored Phase 0 node type summary.
+- Unknown syntax is never dropped; it is preserved verbatim with its exact UTF-16 span.
+- `UNSUPPORTED_SYNTAX` uses `warning` severity; syntax errors remain `error`.
+- Bootstrap rules must be replaced one phase item at a time, with tests for each replacement.

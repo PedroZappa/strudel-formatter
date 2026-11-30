@@ -145,13 +145,15 @@ A parser contract test suite can:
 
 ### Work
 
-- [ ] Implement rule dispatch.
+- [x] Implement rule dispatch.
 - [ ] Implement whitespace and operator spacing.
 - [ ] Implement indentation and block layout.
 - [ ] Implement calls, arrays, objects, parentheses, string preservation, comments, blank lines, and line wrapping.
 - [ ] Implement configurable trailing commas, semicolons, bracket spacing, arrow parentheses, and quote policy.
 - [ ] Implement comment attachment and protected string handling.
 - [ ] Expand fixture corpus.
+
+**Rule dispatch verification:** `npm test` passes 41 tests, including registry parity with the Phase 0 node type summary, custom rule lookup, verbatim fallback with `UNSUPPORTED_SYNTAX`, and public-API integration. See [`ADR-010`](DECISIONS.md).
 
 ### Modules touched
 
