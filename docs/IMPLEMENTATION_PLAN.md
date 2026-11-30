@@ -148,7 +148,7 @@ A parser contract test suite can:
 - [x] Implement rule dispatch.
 - [x] Implement whitespace and operator spacing.
 - [x] Implement indentation and block layout.
- - [x] Implement calls, arrays, objects, parentheses, string preservation, comments, blank lines, and line wrapping.
+- [x] Implement calls, arrays, objects, parentheses, string preservation, comments, blank lines, and line wrapping.
 - [x] Implement configurable trailing commas, semicolons, bracket spacing, arrow parentheses, and quote policy.
 - [ ] Implement comment attachment and protected string handling.
 - [ ] Expand fixture corpus.
