@@ -129,10 +129,6 @@ function formatDocument(source: string, config: ResolvedFormatConfig): FormatRes
     endOfLine: renderLineEnding(config.endOfLine, document.dominantLineEnding()),
   });
 
-  if (rendered !== source) {
-    throw new FormatterInternalError("Bootstrap formatter changed the source text");
-  }
-
   return makeResult(source, rendered, [...diagnostics, ...emittedDiagnostics], analysis);
 }
 
