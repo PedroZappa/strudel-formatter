@@ -20,9 +20,10 @@ export const arrayRule: FormatRule = (node, context) => {
   if (hasComments) return text(node.text);
 
   const trailingComma =
-    context.config.trailingComma === "all" ? "," : "";
-
-  const spacing = context.config.bracketSpacing ? " " : "";
+    context.config.trailingComma === "all" ||
+    context.config.trailingComma === "es5"
+      ? ","
+      : "";
 
   return concat(
     text("["),
@@ -43,11 +44,11 @@ export const arrayRule: FormatRule = (node, context) => {
             ),
             hardline,
           ),
-          concat(text(spacing), ...elements.map((element, index) =>
+          concat(text(" "), ...elements.map((element, index) =>
             index === 0
               ? formatNode(element, context)
               : concat(text(", "), formatNode(element, context)),
-          ), text(spacing)),
+          ), text(" ")),
         ),
       ),
     ),

@@ -32,11 +32,7 @@ export const argumentsRule: FormatRule = (node, context) => {
     .some((child) => child.named && child.kind === "comment");
   if (hasComments) return text(node.text);
 
-  const trailingComma =
-    context.config.trailingComma === "all" ||
-    context.config.trailingComma === "es5"
-      ? ","
-      : "";
+  const trailingComma = context.config.trailingComma === "all" ? "," : "";
 
   return concat(
     text("("),
@@ -72,12 +68,35 @@ export const argumentsRule: FormatRule = (node, context) => {
 export const formalParametersRule: FormatRule = (node, context) => {
   const parameters = node.fieldAll("parameter");
   if (parameters.length === 0) return text("()");
+
+  const trailingComma = context.config.trailingComma === "all" ? "," : "";
+
   return concat(
     text("("),
-    ...parameters.map((parameter, index) =>
-      index === 0
-        ? formatNode(parameter, context)
-        : concat(text(", "), formatNode(parameter, context)),
+    group(
+      concat(
+        ifBreak(
+          concat(
+            hardline,
+            indent(
+              concat(
+                ...parameters.map((parameter, index) =>
+                  index === 0
+                    ? formatNode(parameter, context)
+                    : concat(text(","), hardline, formatNode(parameter, context)),
+                ),
+                trailingComma ? text(",") : text(""),
+              ),
+            ),
+            hardline,
+          ),
+          concat(...parameters.map((parameter, index) =>
+            index === 0
+              ? formatNode(parameter, context)
+              : concat(text(", "), formatNode(parameter, context)),
+          )),
+        ),
+      ),
     ),
     text(")"),
   );

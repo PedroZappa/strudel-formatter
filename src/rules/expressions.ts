@@ -57,8 +57,24 @@ export const conditionalExpressionRule: FormatRule = (node, context) => {
 export const arrowFunctionRule: FormatRule = (node, context) => {
   const parameters = node.field("parameters");
   const body = node.field("body");
+
+  let parametersDoc = parameters ? formatNode(parameters, context) : text("");
+  if (parameters?.kind === "identifier") {
+    if (context.config.arrowParens === "always") {
+      parametersDoc = concat(text("("), parametersDoc, text(")"));
+    }
+  } else if (
+    parameters?.kind === "formal_parameters" &&
+    context.config.arrowParens === "avoid"
+  ) {
+    const declared = parameters.fieldAll("parameter");
+    if (declared.length === 1 && declared[0]!.kind === "identifier") {
+      parametersDoc = formatNode(declared[0]!, context);
+    }
+  }
+
   return concat(
-    parameters ? formatNode(parameters, context) : text(""),
+    parametersDoc,
     text(" => "),
     body ? formatNode(body, context) : text(""),
   );
