@@ -31,6 +31,8 @@ import {
   arrowFunctionRule,
 } from "./expressions";
 import { sourceFileRule } from "./program";
+import { blockRule } from "./blocks";
+import { functionDeclarationRule, tryStatementRule } from "./functions";
 import {
   exportDeclarationRule,
   importDeclarationRule,
@@ -113,12 +115,14 @@ export function createBootstrapDispatch(): RuleDispatch {
     ["assignment_expression", assignmentExpressionRule],
     ["await_expression", awaitExpressionRule],
     ["binary_expression", binaryExpressionRule],
+    ["block", blockRule],
     ["call_expression", callExpressionRule],
     ["comment", commentRule],
     ["computed_property_name", computedPropertyNameRule],
     ["conditional_expression", conditionalExpressionRule],
     ["expression_statement", expressionStatementRule],
     ["formal_parameters", formalParametersRule],
+    ["function_declaration", functionDeclarationRule],
     ["identifier", noopRule],
     ["labeled_statement", labeledStatementRule],
     ["member_expression", memberExpressionRule],
@@ -134,6 +138,7 @@ export function createBootstrapDispatch(): RuleDispatch {
     ["tagged_template_expression", taggedTemplateExpressionRule],
     ["template_string", templateStringRule],
     ["template_substitution", templateSubstitutionRule],
+    ["try_statement", tryStatementRule],
     ["unary_expression", unaryExpressionRule],
     ["export_declaration", exportDeclarationRule],
     ["import_declaration", importDeclarationRule],
