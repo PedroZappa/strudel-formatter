@@ -1,16 +1,17 @@
 # Strudel Formatter Documentation
 
-**Status:** Phase 1 complete. The core formatter pipeline exists with no-op formatting rules; syntax rules begin in Phase 2.
+**Status:** Phase 7 complete. The formatter implements core formatting, Strudel-specific chain/composition handling, advanced range/error handling, LSP integration, performance/reliability validation, and release readiness tasks tracked in [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).
 
 **Authoritative requirements:** [`SPEC.md`](../SPEC.md). If this documentation and `SPEC.md` disagree, `SPEC.md` wins until the specification is explicitly amended.
 
 ## Current repository facts
 
-- The repository contains `SPEC.md`, `LICENSE`, this documentation set, pinned parser and toolchain dependencies, a Phase 0 probe, and parser-only and no-op formatter baselines.
-- `src/` contains the Phase 1 core pipeline and a no-op rule. Syntax-specific rules, range formatting, profiles, and LSP integration are not implemented yet.
-- `tests/unit/` contains Phase 1 layout, source, config, and API tests that run without LSP.
-- `npm run next` (`make next`) prints the next unchecked task from [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).
-- Phase 0 verified the parser contract; Phase 1 built and verified the core infrastructure.
+- The repository contains `SPEC.md`, `LICENSE`, this documentation set, pinned parser and toolchain dependencies, benchmarks, fixtures, and LSP integration code.
+- `src/` contains the full formatter pipeline: source handling, parser adapter, config, layout engine, rules, range formatting, error recovery, profiles, ignore directives, and Strudel-specific chain/composition handling.
+- `lsp/` contains the LSP adapter outside the formatter core.
+- `tests/` contains unit, fixture, property, fuzz, and LSP-related tests; formatter tests run without launching LSP.
+- `npm run next` (`make next`) reports that no unchecked tasks remain in [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).
+- Phase 0 through Phase 7 are complete according to the implementation plan.
 
 ## Core implementation decisions
 
