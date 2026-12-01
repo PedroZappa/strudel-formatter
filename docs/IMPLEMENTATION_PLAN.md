@@ -207,12 +207,16 @@ A parser contract test suite can:
 
 ### Work
 
-- [ ] Flatten nested call/member CST shapes into internal chain views without changing source order.
-- [ ] Implement `chainStyle` layouts: preserve, leading-dot, compact.
+- [x] Flatten nested call/member CST shapes into internal chain views without changing source order.
+- [x] Implement `chainStyle` layouts: preserve, leading-dot, compact.
 - [ ] Implement nested chains, chains in arguments, arrays, objects, and parenthesized receivers.
+
+**Chain style verification:** `npm test` passes 109 tests, including 8 new `chain-layout` cases and 4 new method-chain fixtures. Default `leading-dot` and `compact` keep a chain flat when it fits and otherwise break one step per line with a leading dot and one indent level; `preserve` additionally retains author line breaks. Chains whose gaps contain comments remain verbatim. See [`ADR-012`](DECISIONS.md).
 - [ ] Implement composition metadata as an extensible list, not scattered function-name checks.
 - [ ] Implement mini-notation protection and template substitution formatting.
 - [ ] Verify unknown/user-defined functions use generic call rules.
+
+**Chain view verification:** `npm test` passes 97 tests, including 7 new `tests/unit/rules/chains.test.ts` cases covering method calls, member/subscript access, nested chains in arguments, parenthesized receivers, optional chaining, curried calls, exact gap/comment/Unicode/CRLF preservation, lossless reconstruction, and rejection of non-chains and error-bearing chains. A preservation sweep over every fixture input found 20 chain views with zero reconstruction or ordering failures. See [`ADR-011`](DECISIONS.md). Formatter output is unchanged; `chainStyle` layouts are the next item.
 
 ### Modules touched
 

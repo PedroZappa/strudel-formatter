@@ -277,6 +277,8 @@ The mapping below is based on external parser research against the grammar's doc
 
 `chained_method` and `method_call` names appeared in older documented CST versions. Current research indicates chains are represented by nested `call_expression` and `member_expression` nodes. The adapter must not rely on either naming assumption until the pinned version is probed.
 
+`rules/chains.ts` exposes `readChainView(node, source)`, which converts those nested nodes into a receiver plus source-ordered `ChainStep` values. Each step keeps its exact gap, selector, verbatim text, and UTF-16 span; a view is rejected unless receiver, gaps, and steps reconstruct the node text exactly. This view is consumed by later `chainStyle` rules and does not itself emit `Doc`.
+
 ## Test placement
 
 | Module area | Primary tests |

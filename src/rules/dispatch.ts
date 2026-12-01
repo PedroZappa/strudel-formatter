@@ -13,6 +13,7 @@ import {
   callExpressionRule,
   formalParametersRule,
 } from "./calls";
+import { chainExpressionRule } from "./chains";
 import {
   computedPropertyNameRule,
   objectRule,
@@ -116,7 +117,7 @@ export function createBootstrapDispatch(): RuleDispatch {
     ["await_expression", awaitExpressionRule],
     ["binary_expression", binaryExpressionRule],
     ["block", blockRule],
-    ["call_expression", callExpressionRule],
+    ["call_expression", chainExpressionRule],
     ["comment", commentRule],
     ["computed_property_name", computedPropertyNameRule],
     ["conditional_expression", conditionalExpressionRule],
@@ -125,7 +126,7 @@ export function createBootstrapDispatch(): RuleDispatch {
     ["function_declaration", functionDeclarationRule],
     ["identifier", noopRule],
     ["labeled_statement", labeledStatementRule],
-    ["member_expression", memberExpressionRule],
+    ["member_expression", chainExpressionRule],
     ["new_expression", newExpressionRule],
     ["number", noopRule],
     ["object", objectRule],
@@ -134,7 +135,7 @@ export function createBootstrapDispatch(): RuleDispatch {
     ["return_statement", returnStatementRule],
     ["source_file", sourceFileRule],
     ["string", stringRule],
-    ["subscript_expression", subscriptExpressionRule],
+    ["subscript_expression", chainExpressionRule],
     ["tagged_template_expression", taggedTemplateExpressionRule],
     ["template_string", templateStringRule],
     ["template_substitution", templateSubstitutionRule],

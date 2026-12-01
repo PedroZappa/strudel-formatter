@@ -135,3 +135,32 @@ This document records the decisions that must be enforced before implementation.
 - Unknown syntax is never dropped; it is preserved verbatim with its exact UTF-16 span.
 - `UNSUPPORTED_SYNTAX` uses `warning` severity; syntax errors remain `error`.
 - Bootstrap rules must be replaced one phase item at a time, with tests for each replacement.
+
+## ADR-011 — Chain view scope
+
+**Status:** Decided 2026-12-01 (user decision before Phase 3 Work 1).
+
+**Decision:** The internal chain view treats method calls, plain property access (`a.b`), and bracket access (`x[0]`) as links. It flattens the nested `call_expression` / `member_expression` / `subscript_expression` CST shape into receiver plus source-ordered steps, keeping the exact trivia gap and selector (`"."`, `"?."`, `"["`, `"("`) for every step. Later `chainStyle` rules may still keep non-call links visually flat.
+
+**Why:** The pinned parser represents chains as nested call/member nodes, and the documented node mapping assigns both member and subscript expressions to chain rules. Including all three link kinds preserves ordering and avoids splitting one syntactic chain across unrelated rules.
+
+**Consequences:**
+
+- `readChainView` returns `undefined` for non-chains, error-bearing nodes, and shapes that cannot be reconstructed losslessly from receiver, gaps, and step text.
+- Parenthesized receivers are never flattened through; the inner chain remains a separate view reached through the receiver.
+- Comments between links are recorded verbatim in `gap` and flagged via `hasComments` so layout rules can conservatively fall back.
+- The view is internal only; public formatter behavior is unchanged until layout rules consume it.
+
+## ADR-012 — Chain layout semantics
+
+**Status:** Decided 2026-12-01 (user decision before Phase 3 Work 2).
+
+**Decision:** `chainStyle` is width-driven. Every style keeps a chain on one line when it fits `printWidth`. When a chain does not fit, or `preserve` sees author line breaks, steps are emitted one per line with a leading dot indented one level. `leading-dot` and `compact` collapse author line breaks; `preserve` retains them, normalized to one step per line. Chains whose gaps contain comments are preserved verbatim and skip chain layout.
+
+**Why:** This keeps short chains compact, gives long chains a predictable, Prettier-like layout, and prevents comments from being moved.
+
+**Consequences:**
+
+- `chainExpressionRule` consumes `readChainView` and falls back to the previous node rules for non-chains, error-bearing nodes, and comment-bearing gaps.
+- `compact` and `leading-dot` currently differ only in explicit configuration intent and profile use; both use width-driven breaking.
+- `preserve` forces breaks for author-broken chains and otherwise behaves like the width-driven styles.
