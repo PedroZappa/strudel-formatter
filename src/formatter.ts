@@ -21,6 +21,7 @@ import { PARSER_VERSION, parseStrudel } from "./parser/strudel-parser";
 import { createBootstrapDispatch, formatNode } from "./rules/dispatch";
 import type { DiagnosticSink, RuleContext } from "./rules/types";
 import { assertValidSourceRange } from "./source/ranges";
+import { smallestSafeEnclosingRegion } from "./range/boundaries";
 import { createSourceDocument } from "./source/source-document";
 import { renderLineEnding } from "./source/line-endings";
 import { analyzeSyntaxErrors, type SyntaxAnalysis } from "./syntax/error-regions";
@@ -57,13 +58,102 @@ export function createFormatter(options?: PartialFormatConfig): Formatter {
   ): FormatResult =>
     guard(() => {
       assertStringSource(source);
-      if (requestOptions) {
-        resolveConfig(mergeConfigInputs(instanceConfig, requestOptions));
-      }
+      const config = requestOptions
+        ? resolveConfig(mergeConfigInputs(instanceConfig, requestOptions))
+        : instanceConfig;
       assertValidSourceRange(range, source.length);
-      throw new FormatterInternalError(
-        "Range formatting is not implemented until Phase 4",
-      );
+
+      if (range.startUtf16 === 0 && range.endUtf16 === source.length) {
+        return formatDocument(source, config);
+      }
+
+      const document = createSourceDocument(source);
+      let tree;
+      try {
+        tree = parseStrudel(source);
+      } catch (cause) {
+        throw new FormatterParserError("Unable to parse Strudel source", { cause });
+      }
+      const cst = createCstView(tree, document);
+      const analysis = analyzeSyntaxErrors(cst);
+      const protectedRanges = protectedRangeMap([
+        ...analysis.regions,
+        ...collectProtectedRegions(cst),
+      ]);
+      const comments = analyzeComments(cst, document);
+
+      const diagnostics = [...analysis.diagnostics];
+      const strictRefusal = config.errorPolicy === "strict" && analysis.hasErrors;
+
+      if (analysis.regions.length > 0) {
+        diagnostics.push({
+          code: "UNSAFE_REGION_PRESERVED",
+          severity: strictRefusal ? "error" : "info",
+          message: strictRefusal
+            ? "Strict policy refused to format source with syntax errors"
+            : "Syntax uncertainty was preserved verbatim",
+          startUtf16: analysis.regions[0]!.span.startUtf16,
+          endUtf16: analysis.regions[0]!.span.endUtf16,
+        });
+      }
+
+      if (strictRefusal) {
+        return makeResult(source, source, diagnostics, analysis);
+      }
+
+      const region = smallestSafeEnclosingRegion(cst, document, range, protectedRanges);
+      if (!region) {
+        diagnostics.push({
+          code: "RANGE_NOT_SAFE",
+          severity: "warning",
+          message: "No safe enclosing syntax region was found for the requested range",
+          startUtf16: range.startUtf16,
+          endUtf16: range.endUtf16,
+        });
+        return makeResult(source, source, diagnostics, analysis);
+      }
+
+      const emittedDiagnostics: FormatDiagnostic[] = [];
+      const sink: DiagnosticSink = {
+        add(diagnostic) {
+          emittedDiagnostics.push(diagnostic);
+        },
+      };
+      const context: RuleContext = {
+        config,
+        source: document,
+        cst,
+        protectedRanges,
+        comments,
+        metadata: { compositionFunctions: DEFAULT_COMPOSITION_FUNCTIONS },
+        diagnostics: sink,
+      };
+
+      const lineStart = document.lineStartUtf16(region.node.span.startPosition.row);
+      let baseColumn = 0;
+      while (
+        lineStart + baseColumn < document.utf16Length &&
+        (document.text[lineStart + baseColumn] === " " ||
+          document.text[lineStart + baseColumn] === "\t")
+      ) {
+        baseColumn += 1;
+      }
+      const lineEnding = renderLineEnding(config.endOfLine, document.dominantLineEnding());
+      const renderedRegion = printDoc(formatNode(region.node, context, RULE_DISPATCH), {
+        printWidth: config.printWidth,
+        tabWidth: config.tabWidth,
+        useTabs: config.useTabs,
+        endOfLine: lineEnding,
+      });
+      const indentedRegion = renderedRegion
+        .split(lineEnding)
+        .map((line, index) => (index === 0 ? line : " ".repeat(baseColumn) + line))
+        .join(lineEnding);
+
+      const formatted =
+        source.slice(0, region.startUtf16) + indentedRegion + source.slice(region.endUtf16);
+
+      return makeResult(source, formatted, [...diagnostics, ...emittedDiagnostics], analysis);
     });
 
   return {

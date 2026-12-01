@@ -37,6 +37,8 @@ test("resolveConfig merges nested values and returns immutable complete config",
   assert.deepEqual(resolved, {
     ...DEFAULT_FORMAT_CONFIG,
     printWidth: 80,
+    chainStyle: "compact",
+    multilineCalls: "never",
     blankLines: { maxConsecutive: 1, preserveTopLevel: true },
     profile: "compact",
   });

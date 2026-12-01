@@ -170,7 +170,37 @@ export function formatNode(
   context: RuleContext,
   dispatch: RuleDispatch = DEFAULT_RULE_DISPATCH,
 ): Doc {
-  if (node.isError || node.isMissing || node.hasError) {
+  if (node.isError || node.isMissing) {
+    return verbatim(node.text);
+  }
+
+  if (node.hasError && context.config.errorPolicy !== "best-effort") {
+    return verbatim(node.text);
+  }
+
+  const bestEffortContainers: ReadonlySet<string> = new Set([
+    "source_file",
+    "array",
+    "array_pattern",
+    "object",
+    "pair",
+    "arguments",
+    "formal_parameters",
+    "block",
+    "call_expression",
+    "member_expression",
+    "subscript_expression",
+    "expression_statement",
+    "variable_declaration",
+    "variable_declarator",
+    "parenthesized_expression",
+  ]);
+
+  if (
+    node.hasError &&
+    context.config.errorPolicy === "best-effort" &&
+    !bestEffortContainers.has(node.kind)
+  ) {
     return verbatim(node.text);
   }
 

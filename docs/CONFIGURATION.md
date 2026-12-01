@@ -148,3 +148,13 @@ Configuration never overrides correctness invariants:
 - semicolons are added only where syntax permits;
 - line width never justifies modifying protected content;
 - error policy never repairs missing syntax.
+
+### Ignore directives (v1)
+
+The formatter recognizes three whole-line control comments:
+
+- `// strudel-format-ignore` — leaves the following statement unchanged.
+- `// strudel-format-ignore-start` — starts an ignored region.
+- `// strudel-format-ignore-end` — ends an ignored region.
+
+Malformed or unmatched directives are reported as diagnostics and preserve the affected source. Implementation of matching and formatting behavior is Phase 4 work.

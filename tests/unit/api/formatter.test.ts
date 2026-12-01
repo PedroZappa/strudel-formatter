@@ -87,15 +87,12 @@ test("profiles are validated in Phase 1 but presets are deferred", () => {
   );
 });
 
-test("formatRange is explicitly not implemented until Phase 4", () => {
+test("formatRange validates ranges and formats safe regions", () => {
   const formatter = createFormatter();
 
-  assert.throws(
-    () => formatter.formatRange(COMPLETE_SOURCE, { startUtf16: 0, endUtf16: 3 }),
-    (error: unknown) =>
-      error instanceof FormatterInternalError &&
-      /Phase 4/.test(error.message),
-  );
+  const result = formatter.formatRange(COMPLETE_SOURCE, { startUtf16: 0, endUtf16: 3 });
+  assert.equal(typeof result.formatted, "string");
+
   assert.throws(
     () => formatter.formatRange(COMPLETE_SOURCE, { startUtf16: 4, endUtf16: 2 }),
     FormatterInternalError,

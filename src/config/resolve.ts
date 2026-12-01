@@ -1,4 +1,5 @@
 import { DEFAULT_FORMAT_CONFIG } from "./defaults";
+import { PROFILE_PRESETS } from "./profiles";
 import type {
   PartialFormatConfig,
   ResolvedFormatConfig,
@@ -28,16 +29,32 @@ export function mergeConfigInputs(
 export function resolveConfig(input?: PartialFormatConfig): ResolvedFormatConfig {
   assertValidConfigInput(input);
 
+  const profile = input?.profile ?? "standard";
+  const preset = PROFILE_PRESETS[profile] ?? {};
+
+  const merged: PartialFormatConfig = {
+    ...preset,
+    ...input,
+    blankLines: {
+      ...preset.blankLines,
+      ...input?.blankLines,
+    },
+    miniNotation: {
+      ...preset.miniNotation,
+      ...input?.miniNotation,
+    },
+  };
+
   return Object.freeze({
     ...DEFAULT_FORMAT_CONFIG,
-    ...input,
+    ...merged,
     blankLines: Object.freeze({
       ...DEFAULT_FORMAT_CONFIG.blankLines,
-      ...input?.blankLines,
+      ...merged.blankLines,
     }),
     miniNotation: Object.freeze({
       ...DEFAULT_FORMAT_CONFIG.miniNotation,
-      ...input?.miniNotation,
+      ...merged.miniNotation,
     }),
   });
 }

@@ -164,3 +164,17 @@ This document records the decisions that must be enforced before implementation.
 - `chainExpressionRule` consumes `readChainView` and falls back to the previous node rules for non-chains, error-bearing nodes, and comment-bearing gaps.
 - `compact` and `leading-dot` currently differ only in explicit configuration intent and profile use; both use width-driven breaking.
 - `preserve` forces breaks for author-broken chains and otherwise behaves like the width-driven styles.
+
+## ADR-013 — Ignore directives
+
+**Status:** Decided 2026-12-01 (user decision before Phase 4 Work 6).
+
+**Decision:** v1 supports formatter control comments using the syntax documented in `SPEC.md` section 11.5: `// strudel-format-ignore` applies to the following statement, and `// strudel-format-ignore-start` / `// strudel-format-ignore-end` delimit a region. Malformed or unmatched directives are reported as diagnostics and leave the affected source unchanged.
+
+**Why:** The documented syntax gives editors and users a predictable, comment-based escape hatch without changing parser behavior.
+
+**Consequences:**
+
+- Ignore directives are recognized only as whole-line comments with exact directive text after optional leading whitespace.
+- A malformed or unmatched directive is never silently treated as an ordinary comment; it produces a diagnostic and preserves source.
+- Implementation is deferred to the Phase 4 ignore-directive milestone; no formatter behavior changes in this decision.

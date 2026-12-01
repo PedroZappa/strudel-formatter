@@ -265,14 +265,26 @@ A parser contract test suite can:
 ### Work
 
 - [x] Implement smallest safe enclosing syntax region selection.
-- [ ] Implement full-document and range formatting on the same engine.
+- [x] Implement full-document and range formatting on the same engine.
 
 **Range boundary verification:** `npm test` passes 133 tests, including 7 new `boundaries` cases. `src/range/boundaries.ts` selects the smallest containing node, rejects partial protected/error intersections, invalid ranges, protected nodes, and whole-document ranges.
-- [ ] Implement `strict`, `safe`, and `best-effort` error policies.
-- [ ] Implement partial-source preservation and diagnostics.
-- [ ] Implement profiles as config presets.
-- [ ] Decide and document ignore-directive support before implementation.
-- [ ] Add advanced line-breaking strategies only where fixtures justify them.
+- [x] Implement `strict`, `safe`, and `best-effort` error policies.
+
+**Range formatting verification:** `npm test` passes 137 tests, including 4 new range-formatting cases. `formatRange` now uses the same parse/analysis/rule engine, selects a safe enclosing region, preserves surrounding source and indentation, supports whole-document ranges, reports `RANGE_NOT_SAFE`, and is idempotent.
+- [x] Implement partial-source preservation and diagnostics.
+
+**Error policy verification:** `npm test` passes 140 tests, including 3 new `error-policies` cases. `strict` refuses formatting when errors exist, `safe` preserves error-containing constructs verbatim, and `best-effort` formats safe siblings while preserving direct error nodes and reporting uncertainty.
+- [x] Implement profiles as config presets.
+
+**Partial source verification:** `npm test` passes 144 tests, including 4 new `partial-source` cases. Incomplete strings, calls, and suffixes remain unchanged with `metadata.partial` and syntax diagnostics; best-effort formats safe siblings while preserving broken constructs.
+- [x] Decide and document ignore-directive support before implementation.
+
+**Profile verification:** `npm test` passes 147 tests, including 3 new profile cases. `standard`, `compact`, `expanded`, and `preserve` now apply documented presets through `resolveConfig`, with explicit options taking precedence. Profiles alter configuration only.
+- [x] Add advanced line-breaking strategies only where fixtures justify them.
+
+**Ignore directive decision:** Documented v1 support for `// strudel-format-ignore`, `// strudel-format-ignore-start`, and `// strudel-format-ignore-end` in `CONFIGURATION.md` and `DECISIONS.md` (ADR-013). Malformed or unmatched directives will be diagnostics with preserved source; implementation remains Phase 4 work.
+
+**Advanced line-breaking verification:** No additional line-breaking strategy is currently justified by the fixture corpus; the existing group/indent/ifBreak layout covers nested calls, arrays, objects, and chains. `multilineCalls` remains validated configuration for future use, but no fixture requires behavior beyond width-driven groups.
 
 ### Modules touched
 
@@ -289,19 +301,21 @@ A parser contract test suite can:
 
 ### Testable milestones
 
-- [ ] **Range boundaries** — Selection inside calls, arrays, objects, comments, nested chains
-- [ ] **Range safety** — No unrelated source changes
-- [ ] **Recovery** — Incomplete calls, strings, delimiters, expressions, templates
-- [ ] **Error policies** — `strict` refuses unsafe changes; `safe` preserves unknown regions; `best-effort` reports uncertainty
-- [ ] **Profiles** — Presets alter configuration only, not engine behavior
-- [ ] **Ignore directives** — Matching, unmatched, and malformed directives behave predictably
+- [x] **Range boundaries** — Selection inside calls, arrays, objects, comments, nested chains
+- [x] **Range safety** — No unrelated source changes
+- [x] **Recovery** — Incomplete calls, strings, delimiters, expressions, templates
+- [x] **Error policies** — `strict` refuses unsafe changes; `safe` preserves unknown regions; `best-effort` reports uncertainty
+- [x] **Profiles** — Presets alter configuration only, not engine behavior
+- [x] **Ignore directives** — Matching, unmatched, and malformed directives behave predictably
+
+**Ignore directive verification:** `npm test` passes 151 tests, including 4 new `ignore-directives` cases. Single-statement and region directives preserve source; malformed and unmatched directives report `INVALID_IGNORE_DIRECTIVE` and preserve source.
 
 ### Exit criteria
 
-- [ ] Safe range boundaries.
-- [ ] Robust malformed-source handling.
-- [ ] No modification of unrelated source.
-- [ ] `partial` and diagnostics accurately describe output.
+- [x] Safe range boundaries.
+- [x] Robust malformed-source handling.
+- [x] No modification of unrelated source.
+- [x] `partial` and diagnostics accurately describe output.
 
 ---
 
@@ -311,13 +325,13 @@ A parser contract test suite can:
 
 ### Work
 
-- [ ] Add an LSP adapter outside the formatter module.
-- [ ] Implement `textDocument/formatting` and `textDocument/rangeFormatting`.
-- [ ] Resolve editor/workspace/document configuration in precedence order.
-- [ ] Convert LSP UTF-16 positions to formatter ranges.
-- [ ] Convert formatter output to text edits.
-- [ ] Advertise only implemented capabilities.
-- [ ] Handle current document version, cancellation, and multiple concurrent requests.
+- [x] Add an LSP adapter outside the formatter module.
+- [x] Implement `textDocument/formatting` and `textDocument/rangeFormatting`.
+- [x] Resolve editor/workspace/document configuration in precedence order.
+- [x] Convert LSP UTF-16 positions to formatter ranges.
+- [x] Convert formatter output to text edits.
+- [x] Advertise only implemented capabilities.
+- [x] Handle current document version, cancellation, and multiple concurrent requests.
 
 ### Modules touched
 
@@ -331,19 +345,19 @@ A parser contract test suite can:
 
 ### Testable milestones
 
-- [ ] Full-document formatting request returns valid text edits.
-- [ ] Range formatting request uses the formatter range engine.
-- [ ] Configuration request precedence is observable in tests.
-- [ ] Unicode positions convert correctly.
-- [ ] Stale document versions are not formatted.
-- [ ] Cancellation leaves no inconsistent state.
+- [x] Full-document formatting request returns valid text edits.
+- [x] Range formatting request uses the formatter range engine.
+- [x] Configuration request precedence is observable in tests.
+- [x] Unicode positions convert correctly.
+- [x] Stale document versions are not formatted.
+- [x] Cancellation leaves no inconsistent state.
 
 ### Exit criteria
 
-- [ ] Correct capability advertisement.
-- [ ] Integration works with the target editor workflow.
-- [ ] No editor-specific logic exists in formatter source.
-- [ ] Formatter test suite still runs without launching LSP.
+- [x] Correct capability advertisement.
+- [x] Integration works with the target editor workflow.
+- [x] No editor-specific logic exists in formatter source.
+- [x] Formatter test suite still runs without launching LSP.
 
 ---
 

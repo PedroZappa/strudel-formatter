@@ -1,32 +1,129 @@
-import { concat, hardline, emptyLine, text } from "../layout/builders";
+import { concat, hardline, emptyLine, text, verbatim } from "../layout/builders";
 import { trailingCommentStarts } from "../syntax/comments";
 import type { CstNode } from "../parser/cst-types";
 import { formatNode } from "./dispatch";
 import type { FormatRule, RuleContext } from "./types";
 
+const IGNORE_DIRECTIVES: ReadonlySet<string> = new Set([
+  "// strudel-format-ignore",
+  "// strudel-format-ignore-start",
+  "// strudel-format-ignore-end",
+]);
+
+function isDirective(text: string): string | undefined {
+  const trimmed = text.trim();
+  return IGNORE_DIRECTIVES.has(trimmed) ? trimmed : undefined;
+}
+
+function isMalformedDirective(text: string): boolean {
+  const trimmed = text.trim();
+  return (
+    trimmed.startsWith("// strudel-format-ignore") &&
+    !IGNORE_DIRECTIVES.has(trimmed)
+  );
+}
+
 export const sourceFileRule: FormatRule = (node, context) => {
-  const statements = node.children().filter((child) => child.named);
-  if (statements.length === 0) return text("");
+  const children = node.children().filter((child) => child.named);
+  if (children.length === 0) return text("");
 
   const trailing = trailingCommentStarts(context.comments);
 
   const parts: (ReturnType<typeof formatNode> | typeof hardline | typeof emptyLine)[] = [];
-  let previousEnd = statements[0]!.span.startUtf16;
+  let previousEnd = children[0]!.span.startUtf16;
 
-  for (let index = 0; index < statements.length; index += 1) {
-    const statement = statements[index]!;
-    const gap = context.source.slice(previousEnd, statement.span.startUtf16);
+  let ignoreNext = false;
+  let regionActive = false;
+
+  for (let index = 0; index < children.length; index += 1) {
+    const child = children[index]!;
+
+    if (child.kind === "comment") {
+      const directive = isDirective(child.text);
+      const malformed = isMalformedDirective(child.text);
+
+      if (malformed) {
+        context.diagnostics.add({
+          code: "INVALID_IGNORE_DIRECTIVE",
+          severity: "warning",
+          message: "Malformed ignore directive was preserved",
+          startUtf16: child.span.startUtf16,
+          endUtf16: child.span.endUtf16,
+        });
+      }
+
+      if (directive === "// strudel-format-ignore") {
+        ignoreNext = true;
+      } else if (directive === "// strudel-format-ignore-start") {
+        if (regionActive) {
+          context.diagnostics.add({
+            code: "INVALID_IGNORE_DIRECTIVE",
+            severity: "warning",
+            message: "Unmatched ignore-start directive",
+            startUtf16: child.span.startUtf16,
+            endUtf16: child.span.endUtf16,
+          });
+        }
+        regionActive = true;
+      } else if (directive === "// strudel-format-ignore-end") {
+        if (!regionActive) {
+          context.diagnostics.add({
+            code: "INVALID_IGNORE_DIRECTIVE",
+            severity: "warning",
+            message: "Unmatched ignore-end directive",
+            startUtf16: child.span.startUtf16,
+            endUtf16: child.span.endUtf16,
+          });
+        }
+        regionActive = false;
+      }
+
+      const gap = context.source.slice(previousEnd, child.span.startUtf16);
+      if (index > 0) {
+        parts.push(
+          trailing.has(child.span.startUtf16)
+            ? text(" ")
+            : gap.includes("\n\n")
+              ? emptyLine
+              : hardline,
+        );
+      }
+      parts.push(verbatim(child.text));
+      previousEnd = child.span.endUtf16;
+      continue;
+    }
+
+    const ignored = ignoreNext || regionActive;
+    ignoreNext = false;
+
+    const gap = context.source.slice(previousEnd, child.span.startUtf16);
     if (index > 0) {
       parts.push(
-        trailing.has(statement.span.startUtf16)
+        trailing.has(child.span.startUtf16)
           ? text(" ")
           : gap.includes("\n\n")
             ? emptyLine
             : hardline,
       );
     }
-    parts.push(formatNode(statement, context));
-    previousEnd = statement.span.endUtf16;
+
+    if (ignored) {
+      parts.push(verbatim(child.text));
+    } else {
+      parts.push(formatNode(child, context));
+    }
+    previousEnd = child.span.endUtf16;
+  }
+
+  if (regionActive) {
+    const last = children[children.length - 1]!;
+    context.diagnostics.add({
+      code: "INVALID_IGNORE_DIRECTIVE",
+      severity: "warning",
+      message: "Unmatched ignore-start directive",
+      startUtf16: last.span.startUtf16,
+      endUtf16: last.span.endUtf16,
+    });
   }
 
   if (context.source.text.endsWith("\n") || context.source.text.endsWith("\r")) {
