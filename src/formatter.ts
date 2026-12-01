@@ -25,6 +25,7 @@ import { createSourceDocument } from "./source/source-document";
 import { renderLineEnding } from "./source/line-endings";
 import { analyzeSyntaxErrors, type SyntaxAnalysis } from "./syntax/error-regions";
 import { analyzeComments } from "./syntax/comments";
+import { DEFAULT_COMPOSITION_FUNCTIONS } from "./strudel/composition-metadata";
 import {
   collectProtectedRegions,
   protectedRangeMap,
@@ -124,7 +125,7 @@ function formatDocument(source: string, config: ResolvedFormatConfig): FormatRes
       ...collectProtectedRegions(cst),
     ]),
     comments: analyzeComments(cst, document),
-    metadata: {},
+    metadata: { compositionFunctions: DEFAULT_COMPOSITION_FUNCTIONS },
     diagnostics: sink,
   };
 

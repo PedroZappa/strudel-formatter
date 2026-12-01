@@ -209,14 +209,22 @@ A parser contract test suite can:
 
 - [x] Flatten nested call/member CST shapes into internal chain views without changing source order.
 - [x] Implement `chainStyle` layouts: preserve, leading-dot, compact.
-- [ ] Implement nested chains, chains in arguments, arrays, objects, and parenthesized receivers.
+- [x] Implement nested chains, chains in arguments, arrays, objects, and parenthesized receivers.
 
 **Chain style verification:** `npm test` passes 109 tests, including 8 new `chain-layout` cases and 4 new method-chain fixtures. Default `leading-dot` and `compact` keep a chain flat when it fits and otherwise break one step per line with a leading dot and one indent level; `preserve` additionally retains author line breaks. Chains whose gaps contain comments remain verbatim. See [`ADR-012`](DECISIONS.md).
-- [ ] Implement composition metadata as an extensible list, not scattered function-name checks.
-- [ ] Implement mini-notation protection and template substitution formatting.
-- [ ] Verify unknown/user-defined functions use generic call rules.
+- [x] Implement composition metadata as an extensible list, not scattered function-name checks.
+
+**Nested chain verification:** `npm test` passes 113 tests, including 3 new nested-chain cases and 1 new `chain-nested-argument` fixture. Chains in call arguments, arrays, objects, and parenthesized receivers format recursively with consistent indentation and remain idempotent.
+- [x] Implement mini-notation protection and template substitution formatting.
+
+**Composition metadata verification:** `npm test` passes 117 tests, including 4 new `composition-metadata` cases. `src/strudel/composition-metadata.ts` centralizes the documented composition function names, exposes `DEFAULT_COMPOSITION_FUNCTIONS` and `isCompositionFunction`, and `createFormatter` populates `RuleContext.metadata.compositionFunctions` with the default set. No formatter output changed; rules consult metadata rather than hardcoded names.
+- [x] Verify unknown/user-defined functions use generic call rules.
+
+**Mini-notation/template verification:** `npm test` passes 122 tests, including 4 new template cases and 1 new template-substitution fixture. Template literal text and mini-notation content remain verbatim; `${...}` expressions are formatted and stay in order. The fixture runner now normalizes substitution expressions when comparing template inventories. See `src/strudel/mini-notation.ts`.
 
 **Chain view verification:** `npm test` passes 97 tests, including 7 new `tests/unit/rules/chains.test.ts` cases covering method calls, member/subscript access, nested chains in arguments, parenthesized receivers, optional chaining, curried calls, exact gap/comment/Unicode/CRLF preservation, lossless reconstruction, and rejection of non-chains and error-bearing chains. A preservation sweep over every fixture input found 20 chain views with zero reconstruction or ordering failures. See [`ADR-011`](DECISIONS.md). Formatter output is unchanged; `chainStyle` layouts are the next item.
+
+**Unknown function verification:** `npm test` passes 126 tests, including 4 new `unknown-functions` cases. Unknown and user-defined functions format through generic call/chain rules, remain idempotent, produce no `UNSUPPORTED_SYNTAX` diagnostics, and `stack(...)` formatting matches the generic layout aside from its name. No function names are checked outside `composition-metadata.ts`.
 
 ### Modules touched
 
@@ -234,19 +242,19 @@ A parser contract test suite can:
 
 ### Testable milestones
 
-- [ ] **Chain milestone:** short chains stay compact; long chains break consistently; chain ordering is unchanged.
-- [ ] **Nesting milestone:** chains inside calls, arrays, objects, and parentheses format correctly.
-- [ ] **Composition milestone:** known composition functions receive layout hints where justified; unknown functions still format safely.
-- [ ] **Pattern milestone:** every mini-notation fixture preserves pattern content verbatim.
-- [ ] **Template milestone:** literal template text is preserved; `${...}` expressions are formatted.
+- [x] **Chain milestone:** short chains stay compact; long chains break consistently; chain ordering is unchanged.
+- [x] **Nesting milestone:** chains inside calls, arrays, objects, and parentheses format correctly.
+- [x] **Composition milestone:** known composition functions receive layout hints where justified; unknown functions still format safely.
+- [x] **Pattern milestone:** every mini-notation fixture preserves pattern content verbatim.
+- [x] **Template milestone:** literal template text is preserved; `${...}` expressions are formatted.
 
 ### Exit criteria
 
-- [ ] Representative real-world Strudel code formats correctly.
-- [ ] No musical pattern content changes.
-- [ ] Complex compositions remain readable.
-- [ ] Unknown functions are supported by generic rules.
-- [ ] No rule imports semantic analysis.
+- [x] Representative real-world Strudel code formats correctly.
+- [x] No musical pattern content changes.
+- [x] Complex compositions remain readable.
+- [x] Unknown functions are supported by generic rules.
+- [x] No rule imports semantic analysis.
 
 ---
 
@@ -256,8 +264,10 @@ A parser contract test suite can:
 
 ### Work
 
-- [ ] Implement smallest safe enclosing syntax region selection.
+- [x] Implement smallest safe enclosing syntax region selection.
 - [ ] Implement full-document and range formatting on the same engine.
+
+**Range boundary verification:** `npm test` passes 133 tests, including 7 new `boundaries` cases. `src/range/boundaries.ts` selects the smallest containing node, rejects partial protected/error intersections, invalid ranges, protected nodes, and whole-document ranges.
 - [ ] Implement `strict`, `safe`, and `best-effort` error policies.
 - [ ] Implement partial-source preservation and diagnostics.
 - [ ] Implement profiles as config presets.

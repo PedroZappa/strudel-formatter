@@ -65,6 +65,28 @@ function viewFor(source: string) {
   return createCstView(parseStrudel(source), createSourceDocument(source));
 }
 
+function normalizeTemplateSubstitutions(source: string): string {
+  let result = "";
+  let index = 0;
+  while (index < source.length) {
+    if (source.startsWith("${", index)) {
+      result += "${}";
+      let depth = 1;
+      index += 2;
+      while (index < source.length && depth > 0) {
+        const char = source[index]!;
+        if (char === "{") depth += 1;
+        else if (char === "}") depth -= 1;
+        index += 1;
+      }
+      continue;
+    }
+    result += source[index]!;
+    index += 1;
+  }
+  return result;
+}
+
 function literalInventory(source: string) {
   const strings: string[] = [];
   const templates: string[] = [];
@@ -72,7 +94,7 @@ function literalInventory(source: string) {
 
   for (const node of viewFor(source).nodes()) {
     if (node.kind === "string") strings.push(node.text.slice(1, -1));
-    if (node.kind === "template_string") templates.push(node.text);
+    if (node.kind === "template_string") templates.push(normalizeTemplateSubstitutions(node.text));
     if (node.kind === "comment") comments.push(node.text);
   }
 
