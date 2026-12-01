@@ -6,9 +6,18 @@ import {
   indent,
   text,
 } from "../layout/builders";
-import type { CstNode } from "../parser/cst-types";
+import type { Doc } from "../layout/doc";
 import { formatNode } from "./dispatch";
-import type { FormatRule, RuleContext } from "./types";
+import type { FormatRule } from "./types";
+
+function joinDocs(docs: readonly Doc[], separator: Doc): Doc[] {
+  if (docs.length === 0) return [];
+  const parts: Doc[] = [docs[0]];
+  for (let index = 1; index < docs.length; index += 1) {
+    parts.push(separator, docs[index]);
+  }
+  return parts;
+}
 
 export const arrayRule: FormatRule = (node, context) => {
   const elements = node.fieldAll("element");
@@ -19,6 +28,7 @@ export const arrayRule: FormatRule = (node, context) => {
     .some((child) => child.named && child.kind === "comment");
   if (hasComments) return text(node.text);
 
+  const docs = elements.map((element) => formatNode(element, context));
   const trailingComma =
     context.config.trailingComma === "all" ||
     context.config.trailingComma === "es5"
@@ -32,23 +42,10 @@ export const arrayRule: FormatRule = (node, context) => {
         ifBreak(
           concat(
             hardline,
-            indent(
-              concat(
-                ...elements.map((element, index) =>
-                  index === 0
-                    ? formatNode(element, context)
-                    : concat(text(","), hardline, formatNode(element, context)),
-                ),
-                trailingComma ? text(",") : text(""),
-              ),
-            ),
+            indent(concat(...joinDocs(docs, concat(text(","), hardline)), trailingComma ? text(",") : text(""))),
             hardline,
           ),
-          concat(...elements.map((element, index) =>
-            index === 0
-              ? formatNode(element, context)
-              : concat(text(", "), formatNode(element, context)),
-          )),
+          concat(...joinDocs(docs, text(", "))),
         ),
       ),
     ),

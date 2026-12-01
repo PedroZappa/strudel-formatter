@@ -13,6 +13,7 @@ type Mode = "flat" | "break";
 class Printer {
   private readonly parts: string[] = [];
   private readonly brokenGroups = new Set<string>();
+  private readonly flatWidths = new WeakMap<Doc, number>();
   private pendingSuffixes: Doc[] = [];
   private column = 0;
   private indentLevel = 0;
@@ -47,11 +48,9 @@ class Printer {
         return;
 
       case "group": {
-        const width = flatWidth(doc.contents, this.options.tabWidth);
         const fits =
           doc.breakParent !== true &&
-          width !== Number.POSITIVE_INFINITY &&
-          width <= this.options.printWidth - this.column;
+          this.fits(doc.contents, this.options.printWidth - this.column);
         if (doc.id !== undefined) {
           if (fits) this.brokenGroups.delete(doc.id);
           else this.brokenGroups.add(doc.id);
@@ -87,6 +86,59 @@ class Printer {
       case "lineSuffixBoundary":
         this.flushSuffixes();
         return;
+    }
+  }
+
+  private fits(doc: Doc, remaining: number): boolean {
+    if (remaining < 0) return false;
+    const width = this.flatWidth(doc);
+    return width !== Number.POSITIVE_INFINITY && width <= remaining;
+  }
+
+  private flatWidth(doc: Doc): number {
+    const cached = this.flatWidths.get(doc);
+    if (cached !== undefined) return cached;
+    const width = this.computeFlatWidth(doc);
+    this.flatWidths.set(doc, width);
+    return width;
+  }
+
+  private computeFlatWidth(doc: Doc): number {
+    switch (doc.type) {
+      case "text":
+      case "verbatim":
+        return /[\r\n]/.test(doc.text)
+          ? Number.POSITIVE_INFINITY
+          : measureTextWidth(doc.text, this.options.tabWidth, 0);
+
+      case "line":
+        return doc.kind === "soft" ? 0 : Number.POSITIVE_INFINITY;
+
+      case "concat": {
+        let total = 0;
+        for (const part of doc.parts) {
+          const width = this.flatWidth(part);
+          if (width === Number.POSITIVE_INFINITY) return Number.POSITIVE_INFINITY;
+          total += width;
+        }
+        return total;
+      }
+
+      case "group":
+        return doc.breakParent === true
+          ? Number.POSITIVE_INFINITY
+          : this.flatWidth(doc.contents);
+
+      case "indent":
+      case "align":
+        return this.flatWidth(doc.contents);
+
+      case "ifBreak":
+        return this.flatWidth(doc.flat);
+
+      case "lineSuffix":
+      case "lineSuffixBoundary":
+        return 0;
     }
   }
 
@@ -139,41 +191,6 @@ function lastSegmentWidth(value: string, tabWidth: number, startColumn: number):
   const lastBreak = Math.max(value.lastIndexOf("\n"), value.lastIndexOf("\r"));
   if (lastBreak === -1) return measureTextWidth(value, tabWidth, startColumn);
   return measureTextWidth(value.slice(lastBreak + 1), tabWidth, 0);
-}
-
-function flatWidth(doc: Doc, tabWidth: number): number {
-  switch (doc.type) {
-    case "text":
-    case "verbatim":
-      return /[\r\n]/.test(doc.text)
-        ? Number.POSITIVE_INFINITY
-        : measureTextWidth(doc.text, tabWidth, 0);
-
-    case "line":
-      return doc.kind === "soft" ? 0 : Number.POSITIVE_INFINITY;
-
-    case "concat":
-      return doc.parts.reduce(
-        (total, part) => total + flatWidth(part, tabWidth),
-        0,
-      );
-
-    case "group":
-      return doc.breakParent === true
-        ? Number.POSITIVE_INFINITY
-        : flatWidth(doc.contents, tabWidth);
-
-    case "indent":
-    case "align":
-      return flatWidth(doc.contents, tabWidth);
-
-    case "ifBreak":
-      return flatWidth(doc.flat, tabWidth);
-
-    case "lineSuffix":
-    case "lineSuffixBoundary":
-      return 0;
-  }
 }
 
 export function printDoc(doc: Doc, options: PrintOptions): string {

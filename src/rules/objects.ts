@@ -6,9 +6,18 @@ import {
   indent,
   text,
 } from "../layout/builders";
-import type { CstNode } from "../parser/cst-types";
+import type { Doc } from "../layout/doc";
 import { formatNode } from "./dispatch";
-import type { FormatRule, RuleContext } from "./types";
+import type { FormatRule } from "./types";
+
+function joinDocs(docs: readonly Doc[], separator: Doc): Doc[] {
+  if (docs.length === 0) return [];
+  const parts: Doc[] = [docs[0]];
+  for (let index = 1; index < docs.length; index += 1) {
+    parts.push(separator, docs[index]);
+  }
+  return parts;
+}
 
 export const objectRule: FormatRule = (node, context) => {
   const pairs = node.children().filter((child) => child.named && child.kind !== "comment");
@@ -19,6 +28,7 @@ export const objectRule: FormatRule = (node, context) => {
     .some((child) => child.named && child.kind === "comment");
   if (hasComments) return text(node.text);
 
+  const docs = pairs.map((pair) => formatNode(pair, context));
   const trailingComma =
     context.config.trailingComma === "all" || context.config.trailingComma === "es5"
       ? ","
@@ -33,23 +43,10 @@ export const objectRule: FormatRule = (node, context) => {
         ifBreak(
           concat(
             hardline,
-            indent(
-              concat(
-                ...pairs.map((pair, index) =>
-                  index === 0
-                    ? formatNode(pair, context)
-                    : concat(text(","), hardline, formatNode(pair, context)),
-                ),
-                trailingComma ? text(",") : text(""),
-              ),
-            ),
+            indent(concat(...joinDocs(docs, concat(text(","), hardline)), trailingComma ? text(",") : text(""))),
             hardline,
           ),
-          concat(text(spacing), ...pairs.map((pair, index) =>
-            index === 0
-              ? formatNode(pair, context)
-              : concat(text(", "), formatNode(pair, context)),
-          ), text(spacing)),
+          concat(text(spacing), ...joinDocs(docs, text(", ")), text(spacing)),
         ),
       ),
     ),

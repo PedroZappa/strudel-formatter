@@ -4,12 +4,46 @@ import {
   hardline,
   ifBreak,
   indent,
-  softline,
   text,
 } from "../layout/builders";
-import type { CstNode } from "../parser/cst-types";
+import type { Doc } from "../layout/doc";
 import { formatNode } from "./dispatch";
 import type { FormatRule, RuleContext } from "./types";
+
+function joinDocs(docs: readonly Doc[], separator: Doc): Doc[] {
+  if (docs.length === 0) return [];
+  const parts: Doc[] = [docs[0]];
+  for (let index = 1; index < docs.length; index += 1) {
+    parts.push(separator, docs[index]);
+  }
+  return parts;
+}
+
+function formatSeparatedList(
+  open: string,
+  close: string,
+  docs: readonly Doc[],
+  trailingComma: string,
+): Doc {
+  if (docs.length === 0) return text(`${open}${close}`);
+
+  return concat(
+    text(open),
+    group(
+      concat(
+        ifBreak(
+          concat(
+            hardline,
+            indent(concat(...joinDocs(docs, concat(text(","), hardline)), trailingComma ? text(",") : text(""))),
+            hardline,
+          ),
+          concat(...joinDocs(docs, text(", "))),
+        ),
+      ),
+    ),
+    text(close),
+  );
+}
 
 export const callExpressionRule: FormatRule = (node, context) => {
   const callee = node.field("function");
@@ -32,72 +66,16 @@ export const argumentsRule: FormatRule = (node, context) => {
     .some((child) => child.named && child.kind === "comment");
   if (hasComments) return text(node.text);
 
+  const docs = elements.map((element) => formatNode(element, context));
   const trailingComma = context.config.trailingComma === "all" ? "," : "";
-
-  return concat(
-    text("("),
-    group(
-      concat(
-        ifBreak(
-          concat(
-            hardline,
-            indent(
-              concat(
-                ...elements.map((element, index) =>
-                  index === 0
-                    ? formatNode(element, context)
-                    : concat(text(","), hardline, formatNode(element, context)),
-                ),
-                trailingComma ? text(",") : text(""),
-              ),
-            ),
-            hardline,
-          ),
-          concat(...elements.map((element, index) =>
-            index === 0
-              ? formatNode(element, context)
-              : concat(text(", "), formatNode(element, context)),
-          ),)
-        ),
-      ),
-    ),
-    text(")"),
-  );
+  return formatSeparatedList("(", ")", docs, trailingComma);
 };
 
 export const formalParametersRule: FormatRule = (node, context) => {
   const parameters = node.fieldAll("parameter");
   if (parameters.length === 0) return text("()");
 
+  const docs = parameters.map((parameter) => formatNode(parameter, context));
   const trailingComma = context.config.trailingComma === "all" ? "," : "";
-
-  return concat(
-    text("("),
-    group(
-      concat(
-        ifBreak(
-          concat(
-            hardline,
-            indent(
-              concat(
-                ...parameters.map((parameter, index) =>
-                  index === 0
-                    ? formatNode(parameter, context)
-                    : concat(text(","), hardline, formatNode(parameter, context)),
-                ),
-                trailingComma ? text(",") : text(""),
-              ),
-            ),
-            hardline,
-          ),
-          concat(...parameters.map((parameter, index) =>
-            index === 0
-              ? formatNode(parameter, context)
-              : concat(text(", "), formatNode(parameter, context)),
-          )),
-        ),
-      ),
-    ),
-    text(")"),
-  );
+  return formatSeparatedList("(", ")", docs, trailingComma);
 };

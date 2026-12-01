@@ -157,6 +157,8 @@ A parser contract test suite can:
 
 **Fixture verification:** `npm test` passes 90 tests, including 43 exact snapshot cases across the categories in [`TESTING.md`](TESTING.md). The fixture runner checks expected output, diagnostics and `metadata.partial`, idempotency, string/template/comment inventories, and normalized CST shape. Field-reconstructed constructs that contain comments also fall back to verbatim output instead of dropping them.
 
+**Performance verification:** `npm run phase2:bench` measures the full formatter against the 12 stored datasets in isolated child processes and writes `benchmarks/results/phase2-format-baseline.json`. On darwin arm64 / Apple M4 Pro / 12 CPUs / Node v26.8.2, 8/12 workloads meet the SPEC §13.1 P95 budget for their line-count tier. Recorded deviations: `large-composition` 123.19 ms vs 50 ms (500 lines), `real-world` 24.13 ms vs 10 ms (100 lines), `long-method-chains` 26.40 ms vs 10 ms, `large-arrays-and-objects` 16.27 ms vs 10 ms. The ≤5,000 and ≤10,000-line tiers have no stored dataset yet and remain Phase 6 work. Measuring exposed an exponential doc-growth OOM in `deeply-nested-calls`; container rules now build each child doc once and the printer memoizes flat-width, so the 40-deep dataset formats in ~5 ms.
+
 ### Modules touched
 
 - `src/rules/dispatch.ts`
@@ -195,7 +197,7 @@ A parser contract test suite can:
 - [x] Comprehensive fixture corpus exists.
 - [x] All fixtures are idempotent.
 - [x] No string or comment content is silently changed.
-- [ ] Initial performance targets are measured, not assumed.
+- [x] Initial performance targets are measured, not assumed.
 
 ---
 
@@ -347,7 +349,8 @@ A parser contract test suite can:
 
 ### Modules touched
 
-- `benchmarks/*`
+- `benchmarks/phase2-format-baseline.js`
+- `benchmarks/results/phase2-format-baseline.json`
 - `tests/property/*`
 - `tests/fuzz/*`
 - performance-sensitive formatter modules as measured

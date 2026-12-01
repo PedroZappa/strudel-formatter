@@ -1,0 +1,484 @@
+{
+  "generatedAt": "2026-12-01T07:37:44.170Z",
+  "scope": "Phase 2 full formatter baseline; measures format() end to end on the 12 stored SPEC §13.3 datasets.",
+  "hardware": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpuModel": "Apple M4 Pro",
+    "cpus": 12,
+    "totalMemoryBytes": 25769803776,
+    "node": "v26.8.2"
+  },
+  "versions": {
+    "treeSitter": "0.25.1",
+    "parser": "2.0.3",
+    "parserLicense": "AGPL-3.0-only",
+    "formatter": "0.0.0"
+  },
+  "method": {
+    "isolation": "one child process per workload",
+    "warmupIterations": 5,
+    "iterations": 30,
+    "note": "Each workload runs warmup calls followed by timed format() calls in its own process. Budgets from SPEC §13.1 are applied by dataset line count; 5,000- and 10,000-line tiers have no dataset yet and remain Phase 6 work."
+  },
+  "budgets": [
+    {
+      "maxLines": 100,
+      "p95Ms": 10
+    },
+    {
+      "maxLines": 1000,
+      "p95Ms": 50
+    },
+    {
+      "maxLines": 5000,
+      "p95Ms": 200
+    },
+    {
+      "maxLines": 10000,
+      "p95Ms": 500
+    }
+  ],
+  "workloads": [
+    {
+      "file": "small.strdl",
+      "name": "small",
+      "characteristics": {
+        "sourceUtf16Length": 530,
+        "sourceBytes": 530,
+        "lineCount": 20,
+        "changed": false,
+        "diagnosticCount": 0,
+        "partial": false
+      },
+      "timingMs": {
+        "iterations": 30,
+        "minMs": 1.029167,
+        "p50Ms": 1.2482495,
+        "p95Ms": 1.4041687499999997,
+        "p99Ms": 1.45231214,
+        "maxMs": 1.454584,
+        "meanMs": 1.2317180000000003,
+        "stddevMs": 0.10164143222229803,
+        "throughputPerSecond": 811.8741465173033
+      },
+      "memory": {
+        "heapUsedBytes": 5363448,
+        "rssBytes": 77627392,
+        "peakRssBytes": 77627392
+      },
+      "budget": {
+        "maxLines": 100,
+        "p95Ms": 10,
+        "met": true
+      }
+    },
+    {
+      "file": "large-composition.strdl",
+      "name": "large-composition",
+      "characteristics": {
+        "sourceUtf16Length": 23500,
+        "sourceBytes": 23500,
+        "lineCount": 500,
+        "changed": false,
+        "diagnosticCount": 0,
+        "partial": false
+      },
+      "timingMs": {
+        "iterations": 30,
+        "minMs": 61.296,
+        "p50Ms": 65.90579199999999,
+        "p95Ms": 123.1894018999999,
+        "p99Ms": 142.32984014000002,
+        "maxMs": 143.881292,
+        "meanMs": 73.15019713333332,
+        "stddevMs": 20.095128355281087,
+        "throughputPerSecond": 13.67050314542921
+      },
+      "memory": {
+        "heapUsedBytes": 4559952,
+        "rssBytes": 433340416,
+        "peakRssBytes": 434651136
+      },
+      "budget": {
+        "maxLines": 1000,
+        "p95Ms": 50,
+        "met": false
+      }
+    },
+    {
+      "file": "deeply-nested-calls.strdl",
+      "name": "deeply-nested-calls",
+      "characteristics": {
+        "sourceUtf16Length": 402,
+        "sourceBytes": 402,
+        "lineCount": 1,
+        "changed": true,
+        "diagnosticCount": 0,
+        "partial": false
+      },
+      "timingMs": {
+        "iterations": 30,
+        "minMs": 1.750958,
+        "p50Ms": 2.0152915,
+        "p95Ms": 2.2983607499999996,
+        "p99Ms": 2.38093611,
+        "maxMs": 2.408208,
+        "meanMs": 2.0416735666666663,
+        "stddevMs": 0.17275805463415844,
+        "throughputPerSecond": 489.7942630626539
+      },
+      "memory": {
+        "heapUsedBytes": 5326608,
+        "rssBytes": 80592896,
+        "peakRssBytes": 80592896
+      },
+      "budget": {
+        "maxLines": 100,
+        "p95Ms": 10,
+        "met": true
+      }
+    },
+    {
+      "file": "long-method-chains.strdl",
+      "name": "long-method-chains",
+      "characteristics": {
+        "sourceUtf16Length": 2386,
+        "sourceBytes": 2386,
+        "lineCount": 1,
+        "changed": true,
+        "diagnosticCount": 0,
+        "partial": false
+      },
+      "timingMs": {
+        "iterations": 30,
+        "minMs": 22.453625,
+        "p50Ms": 23.8355,
+        "p95Ms": 26.4025705,
+        "p99Ms": 30.736320320000008,
+        "maxMs": 32.41275,
+        "meanMs": 24.272884666666663,
+        "stddevMs": 1.76908762174066,
+        "throughputPerSecond": 41.198234727052224
+      },
+      "memory": {
+        "heapUsedBytes": 5375248,
+        "rssBytes": 133038080,
+        "peakRssBytes": 133038080
+      },
+      "budget": {
+        "maxLines": 100,
+        "p95Ms": 10,
+        "met": false
+      }
+    },
+    {
+      "file": "large-mini-notation.strdl",
+      "name": "large-mini-notation",
+      "characteristics": {
+        "sourceUtf16Length": 4009,
+        "sourceBytes": 4009,
+        "lineCount": 1,
+        "changed": true,
+        "diagnosticCount": 0,
+        "partial": false
+      },
+      "timingMs": {
+        "iterations": 30,
+        "minMs": 0.528334,
+        "p50Ms": 0.5889165000000001,
+        "p95Ms": 0.6911480999999999,
+        "p99Ms": 0.71058093,
+        "maxMs": 0.714375,
+        "meanMs": 0.6012874666666667,
+        "stddevMs": 0.05305710714047229,
+        "throughputPerSecond": 1663.098027876184
+      },
+      "memory": {
+        "heapUsedBytes": 5142392,
+        "rssBytes": 80347136,
+        "peakRssBytes": 80347136
+      },
+      "budget": {
+        "maxLines": 100,
+        "p95Ms": 10,
+        "met": true
+      }
+    },
+    {
+      "file": "many-independent-patterns.strdl",
+      "name": "many-independent-patterns",
+      "characteristics": {
+        "sourceUtf16Length": 12890,
+        "sourceBytes": 12890,
+        "lineCount": 500,
+        "changed": false,
+        "diagnosticCount": 0,
+        "partial": false
+      },
+      "timingMs": {
+        "iterations": 30,
+        "minMs": 24.745125,
+        "p50Ms": 27.5200415,
+        "p95Ms": 31.261741299999997,
+        "p99Ms": 37.17760153000001,
+        "maxMs": 39.535459,
+        "meanMs": 28.149001433333336,
+        "stddevMs": 2.765175965434083,
+        "throughputPerSecond": 35.525238874577816
+      },
+      "memory": {
+        "heapUsedBytes": 5462232,
+        "rssBytes": 305037312,
+        "peakRssBytes": 305037312
+      },
+      "budget": {
+        "maxLines": 1000,
+        "p95Ms": 50,
+        "met": true
+      }
+    },
+    {
+      "file": "large-arrays-and-objects.strdl",
+      "name": "large-arrays-and-objects",
+      "characteristics": {
+        "sourceUtf16Length": 7701,
+        "sourceBytes": 7701,
+        "lineCount": 2,
+        "changed": true,
+        "diagnosticCount": 0,
+        "partial": false
+      },
+      "timingMs": {
+        "iterations": 30,
+        "minMs": 12.757584,
+        "p50Ms": 14.31075,
+        "p95Ms": 16.271796199999997,
+        "p99Ms": 17.08342293,
+        "maxMs": 17.284417,
+        "meanMs": 14.458438933333332,
+        "stddevMs": 1.0025119737123989,
+        "throughputPerSecond": 69.16375997512024
+      },
+      "memory": {
+        "heapUsedBytes": 5358504,
+        "rssBytes": 210878464,
+        "peakRssBytes": 210993152
+      },
+      "budget": {
+        "maxLines": 100,
+        "p95Ms": 10,
+        "met": false
+      }
+    },
+    {
+      "file": "comment-heavy.strdl",
+      "name": "comment-heavy",
+      "characteristics": {
+        "sourceUtf16Length": 22280,
+        "sourceBytes": 22280,
+        "lineCount": 1000,
+        "changed": false,
+        "diagnosticCount": 0,
+        "partial": false
+      },
+      "timingMs": {
+        "iterations": 30,
+        "minMs": 27.53525,
+        "p50Ms": 29.8969585,
+        "p95Ms": 36.63320624999998,
+        "p99Ms": 46.41386268000001,
+        "maxMs": 49.119333,
+        "meanMs": 30.701768099999995,
+        "stddevMs": 4.027522167889287,
+        "throughputPerSecond": 32.57141402224324
+      },
+      "memory": {
+        "heapUsedBytes": 5524496,
+        "rssBytes": 323239936,
+        "peakRssBytes": 323239936
+      },
+      "budget": {
+        "maxLines": 1000,
+        "p95Ms": 50,
+        "met": true
+      }
+    },
+    {
+      "file": "incomplete-source.strdl",
+      "name": "incomplete-source",
+      "characteristics": {
+        "sourceUtf16Length": 5800,
+        "sourceBytes": 5800,
+        "lineCount": 600,
+        "changed": false,
+        "diagnosticCount": 4,
+        "partial": true
+      },
+      "timingMs": {
+        "iterations": 30,
+        "minMs": 11.238542,
+        "p50Ms": 12.4720205,
+        "p95Ms": 13.7327122,
+        "p99Ms": 15.312051250000003,
+        "maxMs": 15.92725,
+        "meanMs": 12.514194300000002,
+        "stddevMs": 0.9460683681188568,
+        "throughputPerSecond": 79.90925951980783
+      },
+      "memory": {
+        "heapUsedBytes": 5187184,
+        "rssBytes": 188203008,
+        "peakRssBytes": 188219392
+      },
+      "budget": {
+        "maxLines": 1000,
+        "p95Ms": 50,
+        "met": true
+      }
+    },
+    {
+      "file": "syntax-error-heavy.strdl",
+      "name": "syntax-error-heavy",
+      "characteristics": {
+        "sourceUtf16Length": 4000,
+        "sourceBytes": 4000,
+        "lineCount": 200,
+        "changed": false,
+        "diagnosticCount": 102,
+        "partial": true
+      },
+      "timingMs": {
+        "iterations": 30,
+        "minMs": 11.184958,
+        "p50Ms": 12.2655,
+        "p95Ms": 14.014910449999999,
+        "p99Ms": 17.263508610000002,
+        "maxMs": 18.476083,
+        "meanMs": 12.4277013,
+        "stddevMs": 1.346956898736856,
+        "throughputPerSecond": 80.46540352559005
+      },
+      "memory": {
+        "heapUsedBytes": 5201312,
+        "rssBytes": 189546496,
+        "peakRssBytes": 189743104
+      },
+      "budget": {
+        "maxLines": 1000,
+        "p95Ms": 50,
+        "met": true
+      }
+    },
+    {
+      "file": "long-multiline-expressions.strdl",
+      "name": "long-multiline-expressions",
+      "characteristics": {
+        "sourceUtf16Length": 1398,
+        "sourceBytes": 1398,
+        "lineCount": 102,
+        "changed": true,
+        "diagnosticCount": 0,
+        "partial": false
+      },
+      "timingMs": {
+        "iterations": 30,
+        "minMs": 3.5095,
+        "p50Ms": 4.013187500000001,
+        "p95Ms": 4.3408042,
+        "p99Ms": 4.45900575,
+        "maxMs": 4.506167,
+        "meanMs": 3.956483266666666,
+        "stddevMs": 0.2896571189909353,
+        "throughputPerSecond": 252.74971043729428
+      },
+      "memory": {
+        "heapUsedBytes": 5349480,
+        "rssBytes": 102268928,
+        "peakRssBytes": 102268928
+      },
+      "budget": {
+        "maxLines": 1000,
+        "p95Ms": 50,
+        "met": true
+      }
+    },
+    {
+      "file": "real-world.strdl",
+      "name": "real-world",
+      "characteristics": {
+        "sourceUtf16Length": 7500,
+        "sourceBytes": 7500,
+        "lineCount": 100,
+        "changed": false,
+        "diagnosticCount": 0,
+        "partial": false
+      },
+      "timingMs": {
+        "iterations": 30,
+        "minMs": 20.666875,
+        "p50Ms": 22.746583,
+        "p95Ms": 24.13434345,
+        "p99Ms": 49.14563661000003,
+        "maxMs": 59.312541,
+        "meanMs": 23.74015413333333,
+        "stddevMs": 6.676537183813307,
+        "throughputPerSecond": 42.12272567328909
+      },
+      "memory": {
+        "heapUsedBytes": 5432840,
+        "rssBytes": 266354688,
+        "peakRssBytes": 267304960
+      },
+      "budget": {
+        "maxLines": 100,
+        "p95Ms": 10,
+        "met": false
+      }
+    }
+  ],
+  "summary": {
+    "workloadCount": 12,
+    "coveredTiers": [
+      100,
+      1000
+    ],
+    "passed": 8,
+    "deviations": [
+      {
+        "name": "large-composition",
+        "lineCount": 500,
+        "p95Ms": 123.1894018999999,
+        "budgetMs": 50
+      },
+      {
+        "name": "long-method-chains",
+        "lineCount": 1,
+        "p95Ms": 26.4025705,
+        "budgetMs": 10
+      },
+      {
+        "name": "large-arrays-and-objects",
+        "lineCount": 2,
+        "p95Ms": 16.271796199999997,
+        "budgetMs": 10
+      },
+      {
+        "name": "real-world",
+        "lineCount": 100,
+        "p95Ms": 24.13434345,
+        "budgetMs": 10
+      }
+    ],
+    "uncoveredTiers": [
+      {
+        "maxLines": 5000,
+        "p95Ms": 200
+      },
+      {
+        "maxLines": 10000,
+        "p95Ms": 500
+      }
+    ]
+  }
+}
