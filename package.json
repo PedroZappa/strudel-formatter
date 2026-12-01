@@ -13,7 +13,8 @@
     "phase0:probe": "node spikes/phase0-parser-probe.js",
     "phase0:bench": "node benchmarks/phase0-parse-baseline.js",
     "phase1:bench": "npm run build && node benchmarks/phase1-noop-baseline.js",
-    "phase2:bench": "npm run build && node benchmarks/phase2-format-baseline.js"
+    "phase2:bench": "npm run build && node benchmarks/phase2-format-baseline.js",
+    "phase6:bench": "npm run build && node benchmarks/phase6-performance.js"
   },
   "dependencies": {
     "tree-sitter": "0.25.1",

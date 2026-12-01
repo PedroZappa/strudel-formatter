@@ -1,6 +1,6 @@
 # Configuration
 
-**Status:** Defaults and validation implemented in Phase 1. Profile presets are deferred to Phase 4. Defaults follow `SPEC.md` section 7 unless noted.
+**Status:** Defaults, validation, and profile presets are implemented through Phase 4. Defaults follow `SPEC.md` section 7 unless noted.
 
 ## Type
 
@@ -106,7 +106,7 @@ The option exists for forward compatibility, but v1 validators reject `false` wi
 
 ## Profiles
 
-Profiles are configuration presets, not separate engines. Phase 1 accepts and validates the `profile` value but does not apply presets; presets are Phase 4 work.
+Profiles are configuration presets, not separate engines. `standard`, `compact`, `expanded`, and `preserve` apply documented presets during config resolution, with explicit options taking precedence.
 
 | Profile | Intent |
 |---|---|
@@ -157,4 +157,4 @@ The formatter recognizes three whole-line control comments:
 - `// strudel-format-ignore-start` — starts an ignored region.
 - `// strudel-format-ignore-end` — ends an ignored region.
 
-Malformed or unmatched directives are reported as diagnostics and preserve the affected source. Implementation of matching and formatting behavior is Phase 4 work.
+Malformed or unmatched directives are reported as diagnostics and preserve the affected source. Matching and formatting behavior is implemented in Phase 4.

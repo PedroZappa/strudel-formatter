@@ -115,7 +115,7 @@ export class FormatterParserError extends Error {}
 
 Never swallow exceptions. Parse errors are data; implementation failures are exceptions.
 
-Phase 1 implements the table above except range formatting: `formatRange` always throws `FormatterInternalError` with a Phase 4 message. The `RANGE_NOT_SAFE` behavior remains the Phase 4 contract. Profile values are validated, but profile presets are not applied until Phase 4; see [`ADR-009`](DECISIONS.md).
+Phase 4 implements range formatting through `formatRange`: it selects the smallest safe enclosing syntax region, formats it with the same engine as full-document formatting, and returns `RANGE_NOT_SAFE` when no safe region exists. Profile presets are applied during config resolution. See [`ADR-009`](DECISIONS.md) and [`ADR-013`](DECISIONS.md).
 
 ## Idempotency and determinism
 

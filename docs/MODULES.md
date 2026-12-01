@@ -1,6 +1,6 @@
 # Modules and Internal Interfaces
 
-**Status:** Phase 1 core modules implemented; syntax rule, range, Strudel-specific, and debug modules remain planned. Paths follow this repository as a standalone formatter module. If this repository is later merged into a monorepo, keep the same internal boundaries and move the tree under the appropriate package.
+**Status:** Phases 1-5 implemented; Phase 6 performance/reliability and Phase 7 release work remain. Paths follow this repository as a standalone formatter module. If this repository is later merged into a monorepo, keep the same internal boundaries and move the tree under the appropriate package.
 
 ## Planned file layout
 
