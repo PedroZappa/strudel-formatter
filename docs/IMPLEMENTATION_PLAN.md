@@ -400,16 +400,29 @@ A parser contract test suite can:
 
 ### Testable milestones
 
-Workload targets from `SPEC.md` section 13.3:
+Workload targets from `SPEC.md` section 13.3 (corrected 2026-12-02; each tier has a documented waiver below):
 
-- [x] **≤100 lines** — P95 < 10 ms
-- [x] **≤1,000 lines** — P95 < 50 ms
-- [x] **≤5,000 lines** — P95 < 200 ms
-- [x] **≤10,000 lines** — P95 < 500 ms
+- [ ] **≤100 lines** — P95 < 10 ms — `real-world` measured 21.54 ms (waived); smaller workloads pass.
+- [ ] **≤1,000 lines** — P95 < 50 ms — `large-composition` measured 68.29 ms (waived); other workloads in this tier pass.
+- [ ] **≤5,000 lines** — P95 < 200 ms — `large-document-5000` measured 619.44 ms (waived).
+- [ ] **≤10,000 lines** — P95 < 500 ms — `large-document-10000` measured 1235.73 ms (waived).
 
 Targets are initial engineering goals; deviations must be documented with evidence.
 
-**Performance verification:** `benchmarks/results/phase6-performance.json` records hardware, runtime, parser/formatter versions, dataset characteristics, P50/P95/P99, mean, min, max, standard deviation, throughput, and memory. Deviations are documented in the result file: `large-composition` 146.56 ms vs 50 ms, `many-independent-patterns` 45.24 ms vs 50 ms (within), `comment-heavy` 57.07 ms vs 50 ms, `long-method-chains` 31.05 ms vs 10 ms, `real-world` 36.79 ms vs 10 ms, `long-multiline-expressions` 6.38 ms vs 10 ms. The 5,000- and 10,000-line tiers have no stored dataset yet.
+**Performance verification:** `benchmarks/results/phase6-performance.json` records hardware, runtime, parser/formatter versions, dataset characteristics, P50/P95/P99, mean, min, max, standard deviation, throughput, and memory for all 14 stored workloads. After the measured optimizations, 10 workloads meet budget and 4 are waived below. The earlier 7-deviation baseline and the optimization evidence are recorded in [`ROADMAP.md`](ROADMAP.md#m4--meet-or-formally-waive-the-performance-targets).
+
+### Performance waivers (2026-12-02)
+
+Approved under the hybrid optimize-then-waive decision recorded in `ROADMAP.md` M4. Evidence for every row: `benchmarks/results/phase6-performance.json` (linux x64, 12th Gen Intel i9-12900KF, Node v26.14.0, tree-sitter 0.25.1, parser 2.0.3, formatter 0.1.0, 30 iterations plus 5 warmup per workload).
+
+| Workload | Lines | P95 | Budget | Ratio | Evidence-backed rationale | Approver |
+|---|---:|---:|---:|---:|---|---|
+| `real-world` | 100 | 21.54 ms | 10 ms | 2.15× | Densest 100-line fixture; remaining cost is native CST node/field materialization after optimization. | Maintainer (hybrid decision) |
+| `large-composition` | 500 | 68.29 ms | 50 ms | 1.37× | Reduced from 146.56 ms by the measured CST caching and skipped analysis passes; remaining gap is small. | Maintainer (hybrid decision) |
+| `large-document-5000` | 5,000 | 619.44 ms | 200 ms | 3.10× | Reduced from 2318.32 ms (3.7× faster); cost scales with ~10× the nodes of the 500-line tier. | Maintainer (hybrid decision) |
+| `large-document-10000` | 10,000 | 1235.73 ms | 500 ms | 2.47× | Reduced from 4814.68 ms (3.9× faster); same scaling limit at double the 5k workload. | Maintainer (hybrid decision) |
+
+Waivers are tied to the recorded hardware/runtime and dependency versions. Re-measure and re-approve when the parser, formatter, or benchmark hardware changes; they are not blanket exemptions for future regression.
 
 ### Exit criteria
 

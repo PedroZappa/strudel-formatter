@@ -27,6 +27,9 @@ BROWSER ?= $(if $(filter Darwin,$(HOST_OS)),open,xdg-open)
 FILTER ?=
 BENCH_PHASE0_ITERATIONS ?= 50
 BENCH_PHASE1_ITERATIONS ?= 20
+BENCH_BASE ?= benchmarks/results/phase6-performance.json
+BENCH_CANDIDATE ?= benchmarks/results/phase6-performance.json
+BENCH_THRESHOLD ?= 25
 
 # Colors. tput is silenced when TERM is unset (for example in CI), leaving the
 # escape sequences empty without polluting every make invocation with errors.
@@ -43,7 +46,7 @@ D = $(shell tput sgr0 2>/dev/null)
 _SUCCESS = [$(GRN)SUCCESS$(D)]
 _INFO    = [$(BLU)INFO$(D)]
 
-.PHONY: all build prepack typecheck test test-filtered next phase0-probe phase0-bench phase1-bench phase2-bench phase6-bench benchmarks check-commands verify ci install-dev clean docs docs-open help
+.PHONY: all build prepack typecheck test test-filtered next phase0-probe phase0-bench phase1-bench phase2-bench phase6-bench benchmarks bench-compare check-commands verify ci install-dev clean docs docs-open help
 
 #==============================================================================#
 #                                  RULES                                       #
@@ -107,6 +110,9 @@ phase6-bench:	## Run Phase 6 performance and reliability benchmark
 	@echo "$(YEL)* $(_SUCCESS) Phase 6 benchmark completed$(D)"
 
 benchmarks: phase0-bench phase1-bench	## Run all benchmark suites (updates committed baselines)
+
+bench-compare:	## Fail if candidate P95/P99 regresses beyond BENCH_THRESHOLD%
+	@$(NODE) benchmarks/compare-performance.js $(BENCH_BASE) $(BENCH_CANDIDATE) $(BENCH_THRESHOLD)
 
 ##@ Verification Rules ✅
 

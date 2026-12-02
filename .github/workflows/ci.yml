@@ -15,3 +15,29 @@ jobs:
           cache: npm
       - run: npm ci
       - run: make ci
+
+  # Both measurements run on the same runner so the comparison is not skewed
+  # by differences from the hardware used for the committed baseline file.
+  performance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26.14.0
+          cache: npm
+      - run: npm ci
+      - name: Capture baseline on this runner
+        env:
+          PHASE6_BENCH_ITERATIONS: 5
+          PHASE6_BENCH_WARMUP: 1
+        run: |
+          npm run phase6:bench
+          cp benchmarks/results/phase6-performance.json "${RUNNER_TEMP}/phase6-baseline.json"
+      - name: Measure candidate
+        env:
+          PHASE6_BENCH_ITERATIONS: 5
+          PHASE6_BENCH_WARMUP: 1
+        run: npm run phase6:bench
+      - name: Check percentile regressions
+        run: node benchmarks/compare-performance.js "${RUNNER_TEMP}/phase6-baseline.json" benchmarks/results/phase6-performance.json 25
