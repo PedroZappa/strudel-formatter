@@ -1,6 +1,6 @@
 # Strudel Formatter Documentation
 
-**Status:** Formatter work is complete; LSP integration is split with the external `strudel-lsp-server` and remains pending external adoption ([ADR-014](DECISIONS.md#adr-014--lsp-server-ownership-and-formatter-boundary)). The formatter implements core formatting, Strudel-specific chain/composition handling, advanced range/error handling, performance/reliability validation, and release-readiness documentation tracked in [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) and [`ROADMAP.md`](ROADMAP.md).
+**Status:** Production-readiness work is complete through M5 in [`ROADMAP.md`](ROADMAP.md); only the M6 sign-off remains. The formatter is versioned at `0.1.0` and packaged for npm, but the actual publish and the production-ready declaration still require maintainer approval. LSP integration is split with the external `strudel-lsp-server` and remains pending external adoption ([ADR-014](DECISIONS.md#adr-014--lsp-server-ownership-and-formatter-boundary)), and four P95 deviations are formally waived with evidence ([waivers](IMPLEMENTATION_PLAN.md#performance-waivers-2026-12-02)). Implementation and validation history is tracked in [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).
 
 **Authoritative requirements:** [`SPEC.md`](../SPEC.md). If this documentation and `SPEC.md` disagree, `SPEC.md` wins until the specification is explicitly amended.
 
@@ -35,7 +35,8 @@ These decisions are enforced before implementation:
 6. [`PARSER_RESEARCH.md`](PARSER_RESEARCH.md) — verified parser contract, CST coverage, decisions, and open risks.
 7. [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) — phased plan with testable milestones.
 8. [`ROADMAP.md`](ROADMAP.md) — remaining work to reach production readiness.
-9. [`TESTING.md`](TESTING.md) — test architecture and acceptance gates.
+9. [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md) — published implementation boundaries and waivers.
+10. [`TESTING.md`](TESTING.md) — test architecture and acceptance gates.
 
 ## Documentation conventions
 

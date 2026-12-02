@@ -159,15 +159,25 @@ M0 and M1 may be worked in parallel, but M6 requires all of M1–M5 complete. M2
 
 **Goal:** Documentation describes actual behavior and tests match the documented strategy.
 
-- [ ] Add `docs/KNOWN_LIMITATIONS.md` covering: recovery output not stable across parser versions, unsupported syntax preserved verbatim, quote-conversion constraints, no semantic analysis, the LSP boundary, the ASI policy adopted in M1, and any performance waivers from M4. Link it from `docs/README.md`.
-- [ ] Strengthen the property tests to generate structured valid and malformed source rather than replaying 8 fixed seeds, matching `docs/TESTING.md` §"Property-based tests".
-- [ ] Strengthen the fuzz test with structured generators: nested calls/containers, long chains, unterminated strings/templates, unbalanced delimiters, comment styles, mixed line endings, and Unicode — not only random characters. Keep the no-crash and determinism assertions.
-- [ ] Update `docs/README.md` status and the stale Phase 2 hardware note in `docs/IMPLEMENTATION_PLAN.md` (darwin/M4 Pro note vs recorded linux/i9 measurements) so stored evidence is consistent.
-- [ ] Re-check every §22 row against recorded evidence and fix any remaining doc/behavior mismatch.
+- [x] Add `docs/KNOWN_LIMITATIONS.md` covering: recovery output not stable across parser versions, unsupported syntax preserved verbatim, quote-conversion constraints, no semantic analysis, the LSP boundary, the ASI policy adopted in M1, and any performance waivers from M4. Link it from `docs/README.md`.
+- [x] Strengthen the property tests to generate structured valid and malformed source rather than replaying 8 fixed seeds, matching `docs/TESTING.md` §"Property-based tests".
+- [x] Strengthen the fuzz test with structured generators: nested calls/containers, long chains, unterminated strings/templates, unbalanced delimiters, comment styles, mixed line endings, and Unicode — not only random characters. Keep the no-crash and determinism assertions.
+- [x] Update `docs/README.md` status and the stale Phase 2 hardware note in `docs/IMPLEMENTATION_PLAN.md` (darwin/M4 Pro note vs recorded linux/i9 measurements) so stored evidence is consistent.
+- [x] Re-check every §22 row against recorded evidence and fix any remaining doc/behavior mismatch.
 
 **Acceptance:** Documented strategies are implemented; limitations are published; no claim remains without evidence.
 **Verification:** `npm test`, documentation review against `SPEC.md` §22.
 **Files:** `docs/KNOWN_LIMITATIONS.md` (new), `docs/README.md`, `docs/IMPLEMENTATION_PLAN.md`, `tests/property/`, `tests/fuzz/`.
+
+**Evidence (2026-12-02, limitations):** Added `docs/KNOWN_LIMITATIONS.md` with sections for parser coupling and recovery (including the `throw`/`yield` parser gap), semantic/content preservation (mini-notation opacity, conditional quote conversion, no semantic analysis, ASI policy), the external LSP boundary and pending §22 adoption, measured performance waivers tied to hardware/versions, and scope/release state. All 13 local links were checked to existing files; linked from `docs/README.md` reading order.
+
+**Evidence (2026-12-02, property tests):** Added `tests/property/generators.ts` with deterministic seeded RNG and structured valid/malformed Strudel sources (calls, chains, stacks, arrays, objects, templates, arrows, comments, and incomplete constructs). Rewrote `tests/property/formatting.property.test.ts` to cover determinism (120 cases), idempotency (120), literal/comment/token-order preservation on valid inputs (96), range safety using CST-selected call-expression spans (96), and invalid-config rejection (50). A mid-token random range initially failed because safe regions legitimately expand; the range test now selects a real node span. `make ci` exits 0 with 184 tests passing.
+
+**Evidence (2026-12-02, fuzz tests):** Extended the shared generator with long chains (8–29 steps), depth-3 nested calls/containers, Unicode tokens, line/block comments, unterminated strings/templates, unbalanced delimiters, mixed `\n`/`\r\n`/`\r` endings, and character soup. Rewrote `tests/fuzz/malformed.test.ts` to run 500 structured cases with no-crash and determinism assertions plus 200 mixed-ending cases with diagnostics equality; 41 of those 200 actually contain `\r`. `make ci` exits 0 with 185 tests passing.
+
+**Evidence (2026-12-02, docs alignment):** `docs/README.md` now states that work is complete through M5, only M6 sign-off remains, version `0.1.0` packaging is prepared but publishing is approval-gated, LSP adoption is pending, and four P95 deviations are waived. `docs/IMPLEMENTATION_PLAN.md` marks the darwin/M4 Pro Phase 2 numbers as historical evidence and points to the authoritative 14-workload linux/i9 `phase6-performance.json` result with the waivers table; the old claim that large tiers have no datasets was removed.
+
+**Evidence (2026-12-02, §22 audit):** Re-checked all 18 §22 rows. 17 have local evidence (build/API, parser pin/probe, rule and printer unit tests, fixtures, config tests, recovery/error-policy tests, property and fuzz suites, range tests, benchmark results, waivers, and the public docs). The LSP row remains pending external adoption and is recorded as such in the acceptance matrix. Corrected `IMPLEMENTATION_PLAN.md` Phase 7: acceptance verification is now unchecked pending that row; the "every bug has a regression test" criterion is unchecked because the `check-commands` and packaging-file defects were verified manually rather than by permanent tests; the remaining exit criteria are annotated as not-declared-production-ready and publish-pending.
 
 ---
 

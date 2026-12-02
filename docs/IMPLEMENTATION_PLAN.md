@@ -157,7 +157,9 @@ A parser contract test suite can:
 
 **Fixture verification:** `npm test` passes 90 tests, including 43 exact snapshot cases across the categories in [`TESTING.md`](TESTING.md). The fixture runner checks expected output, diagnostics and `metadata.partial`, idempotency, string/template/comment inventories, and normalized CST shape. Field-reconstructed constructs that contain comments also fall back to verbatim output instead of dropping them.
 
-**Performance verification:** `npm run phase2:bench` measures the full formatter against the 12 stored datasets in isolated child processes and writes `benchmarks/results/phase2-format-baseline.json`. On darwin arm64 / Apple M4 Pro / 12 CPUs / Node v26.8.2, 8/12 workloads meet the SPEC §13.1 P95 budget for their line-count tier. Recorded deviations: `large-composition` 123.19 ms vs 50 ms (500 lines), `real-world` 24.13 ms vs 10 ms (100 lines), `long-method-chains` 26.40 ms vs 10 ms, `large-arrays-and-objects` 16.27 ms vs 10 ms. The ≤5,000 and ≤10,000-line tiers have no stored dataset yet and remain Phase 6 work. Measuring exposed an exponential doc-growth OOM in `deeply-nested-calls`; container rules now build each child doc once and the printer memoizes flat-width, so the 40-deep dataset formats in ~5 ms.
+**Performance verification (historical Phase 2 baseline):** `npm run phase2:bench` measured the full formatter against the original 12 datasets in isolated child processes and wrote `benchmarks/results/phase2-format-baseline.json`. That baseline was recorded on darwin arm64 / Apple M4 Pro / 12 CPUs / Node v26.8.2, where 8/12 workloads met the SPEC §13.1 P95 budget. Recorded deviations were `large-composition` 123.19 ms vs 50 ms (500 lines), `real-world` 24.13 ms vs 10 ms (100 lines), `long-method-chains` 26.40 ms vs 10 ms, and `large-arrays-and-objects` 16.27 ms vs 10 ms. Measuring exposed an exponential doc-growth OOM in `deeply-nested-calls`; container rules now build each child doc once and the printer memoizes flat-width, so the 40-deep dataset formats in ~5 ms.
+
+**Current measurements:** the authoritative result is `benchmarks/results/phase6-performance.json`, recorded on linux x64 / 12th Gen Intel i9-12900KF / Node v26.14.0 across all 14 stored workloads (the original 12 plus the 5,000- and 10,000-line datasets added in Phase 6/roadmap M4). After the measured optimizations, 10/14 workloads meet budget and 4 are formally waived in the [waivers table](#performance-waivers-2026-12-02). Hardware- and version-specific numbers from the darwin baseline above are historical evidence only and are not compared against the linux results.
 
 ### Modules touched
 
@@ -445,14 +447,14 @@ Waivers are tied to the recorded hardware/runtime and dependency versions. Re-me
 - [x] Publish benchmark report.
 - [x] Document LSP integration boundary.
 - [x] Version formatter and parser compatibility explicitly.
-- [x] Verify all acceptance criteria in `SPEC.md` section 22.
+- [ ] Verify all acceptance criteria in `SPEC.md` section 22. 17 rows have local evidence; the LSP row remains pending external adoption (see [`ROADMAP.md`](ROADMAP.md#acceptance-matrix-specmd-22)).
 
 ### Exit criteria
 
-- [x] Every mandatory acceptance criterion is met or the release is not declared production-ready.
-- [x] Every discovered bug has a permanent regression test.
+- [x] Every mandatory acceptance criterion is met or the release is not declared production-ready. Production readiness is **not** declared: LSP adoption is pending and four P95 targets are waived with evidence.
+- [ ] Every discovered bug has a permanent regression test. The ASI, per-call profile, mid-line range, and `throw`/`yield` defects have regression tests; the `check-commands` recipe and packaging-file defects were verified manually only (see [`ROADMAP.md`](ROADMAP.md#m0--restore-a-trustworthy-verification-gate) and [`ROADMAP.md`](ROADMAP.md#m3--make-the-library-installable-and-documented-deployment-blocker)).
 - [x] Documentation matches actual behavior.
-- [x] Versioned release includes parser version constraints and license information.
+- [x] Versioned release includes parser version constraints and license information. Package metadata for `0.1.0` is prepared; the actual npm publish remains approval-gated.
 
 ## Definition of done for each formatting rule
 
