@@ -179,14 +179,18 @@ M0 and M1 may be worked in parallel, but M6 requires all of M1–M5 complete. M2
 
 **Evidence (2026-12-02, §22 audit):** Re-checked all 18 §22 rows. 17 have local evidence (build/API, parser pin/probe, rule and printer unit tests, fixtures, config tests, recovery/error-policy tests, property and fuzz suites, range tests, benchmark results, waivers, and the public docs). The LSP row remains pending external adoption and is recorded as such in the acceptance matrix. Corrected `IMPLEMENTATION_PLAN.md` Phase 7: acceptance verification is now unchecked pending that row; the "every bug has a regression test" criterion is unchecked because the `check-commands` and packaging-file defects were verified manually rather than by permanent tests; the remaining exit criteria are annotated as not-declared-production-ready and publish-pending.
 
+**Evidence (2026-12-02, acceptance matrix):** All 18 matrix rows now carry concrete file/document links: source/API and tests for formatter architecture, syntax, layout, preservation, config, full/range formatting, recovery, determinism, idempotency, testing and reliability; benchmark results, waivers, and CI workflow for performance; and the public docs for documentation completeness. All 43 unique local links in `ROADMAP.md` were verified to resolve. The LSP row explicitly stays **PENDING** with only adapter-level evidence and still requires an external adoption/verification link.
+
+**Evidence (2026-12-02, regression coverage):** Added `tests/unit/tooling/regressions.test.ts`: one test runs the real `make check-commands` recipe (must exit 0) and verifies `scripts/check-commands.js` exits 1 for an unmatched npm script in a temporary fixture; a second test creates a real npm tarball and asserts it contains `.build/package.json`, the built API entry, and the LSP helper while excluding tests and benchmarks. `IMPLEMENTATION_PLAN.md` Phase 7's "every discovered bug has a permanent regression test" criterion is now checked. `npm test` passes 187 tests.
+
 ---
 
 ## M6 — Production-readiness sign-off
 
 **Goal:** Declare production-ready only when every mandatory criterion has linked evidence.
 
-- [ ] Complete the acceptance matrix below with a link to the test, benchmark result, document, or CI run that proves each row.
-- [ ] Confirm every discovered bug has a permanent regression test (`SPEC.md` §23.16), including the ASI and per-call profile defects from M1.
+- [x] Complete the acceptance matrix below with a link to the test, benchmark result, document, or CI run that proves each row.
+- [x] Confirm every discovered bug has a permanent regression test (`SPEC.md` §23.16), including the ASI and per-call profile defects from M1.
 - [ ] Confirm no blocker from M0–M5 remains open; record any waiver and its approver.
 - [ ] Update `docs/README.md` status from "Phase 7 complete" to a production-ready statement only after the matrix is complete, and cut the release version from M3.
 
@@ -196,26 +200,26 @@ M0 and M1 may be worked in parallel, but M6 requires all of M1–M5 complete. M2
 
 ### Acceptance matrix (`SPEC.md` §22)
 
-| Requirement | Evidence to attach before sign-off |
+| Requirement | Evidence |
 |---|---|
-| Independent formatter module | `src/` build + public API test |
-| Reuses independent Strudel parser | Parser dependency pin + probe result |
-| Syntax-aware formatting | Rule unit tests + normalized CST fixtures |
-| Layout engine | Printer/layout unit tests |
-| No intentional musical behaviour changes | ASI regression tests from M1 + preservation fixtures + property tests |
-| Mini-notation preservation | Mini-notation fixtures |
-| Comment preservation | Comment fixtures + preservation checks |
-| Typed and validated configuration | Config tests, including per-call profiles from M1 + `docs/CONFIGURATION.md` |
-| Full-document formatting | API fixtures |
-| Safe range formatting | Range tests, including the mid-line case from M1 |
-| Handles incomplete code | Recovery fixtures + error-policy tests |
-| Determinism | Property + repeated-run tests |
-| Idempotency | Every fixture + property tests |
-| Standard LSP integration | Pending: ADR-014 + `tests/lsp/` adapter evidence + external adoption/verification link required at M6 |
-| Percentile-based benchmarks | `benchmarks/results/phase6-performance.json` + M4 updates |
-| Unit, integration, property and fuzz tests | `npm test` result + M5 updates |
-| No known critical corruption or crash defects | Fuzz results + regression inventory |
-| Complete public API and configuration reference | `docs/API.md`, `docs/CONFIGURATION.md`, root `README.md` |
+| Independent formatter module | [`src/index.ts`](../src/index.ts), [`package.json`](../package.json) exports, [`tests/unit/api/formatter.test.ts`](../tests/unit/api/formatter.test.ts); no LSP imports in `src/` |
+| Reuses independent Strudel parser | Pinned `tree-sitter-strudel@2.0.3` in [`package.json`](../package.json), [`PARSER_RESEARCH.md`](PARSER_RESEARCH.md), [`spikes/phase0-parser-probe.js`](../spikes/phase0-parser-probe.js) |
+| Syntax-aware formatting | Rule units in [`tests/unit/rules/`](../tests/unit/rules/) and normalized-CST checks in [`fixtures.test.ts`](../tests/fixtures/fixtures.test.ts) |
+| Layout engine | [`src/layout/printer.ts`](../src/layout/printer.ts), [`printer.test.ts`](../tests/unit/layout/printer.test.ts), column-aware range tests in [`range-formatting.test.ts`](../tests/unit/range/range-formatting.test.ts) |
+| No intentional musical behaviour changes | [`semicolons.test.ts`](../tests/unit/rules/semicolons.test.ts), [`unparsed-keywords.test.ts`](../tests/unit/rules/unparsed-keywords.test.ts), [`formatting.property.test.ts`](../tests/property/formatting.property.test.ts), preservation fixtures |
+| Mini-notation preservation | [`tests/fixtures/mini-notation/`](../tests/fixtures/mini-notation/), [`mini-notation.ts`](../src/strudel/mini-notation.ts), [`templates.test.ts`](../tests/unit/rules/templates.test.ts) |
+| Comment preservation | [`tests/fixtures/comments-and-blank-lines/`](../tests/fixtures/comments-and-blank-lines/), [`comments.test.ts`](../tests/unit/syntax/comments.test.ts), fixture inventory checks |
+| Typed and validated configuration | [`schema.ts`](../src/config/schema.ts), [`config.test.ts`](../tests/unit/config/config.test.ts), [`profiles.test.ts`](../tests/unit/config/profiles.test.ts), [`CONFIGURATION.md`](CONFIGURATION.md) |
+| Full-document formatting | [`formatter.test.ts`](../tests/unit/api/formatter.test.ts), [`fixtures.test.ts`](../tests/fixtures/fixtures.test.ts), [`API.md`](API.md) |
+| Safe range formatting | [`src/range/boundaries.ts`](../src/range/boundaries.ts), [`tests/unit/range/`](../tests/unit/range/), property range-safety cases |
+| Handles incomplete code | [`partial-source.test.ts`](../tests/unit/api/partial-source.test.ts), [`error-policies.test.ts`](../tests/unit/api/error-policies.test.ts), [`incomplete-and-invalid-source/`](../tests/fixtures/incomplete-and-invalid-source/) |
+| Determinism | [`formatting.property.test.ts`](../tests/property/formatting.property.test.ts), [`malformed.test.ts`](../tests/fuzz/malformed.test.ts) |
+| Idempotency | [`fixtures.test.ts`](../tests/fixtures/fixtures.test.ts), idempotency property in [`formatting.property.test.ts`](../tests/property/formatting.property.test.ts) |
+| Standard LSP integration | **PENDING** — local adapter evidence: [`ADR-014`](DECISIONS.md#adr-014--lsp-server-ownership-and-formatter-boundary), [`tests/lsp/format-adapter.test.ts`](../tests/lsp/format-adapter.test.ts), [`LSP_INTEGRATION.md`](LSP_INTEGRATION.md); external adoption/verification link still required |
+| Percentile-based benchmarks | [`phase6-performance.json`](../benchmarks/results/phase6-performance.json), [waivers](IMPLEMENTATION_PLAN.md#performance-waivers-2026-12-02), [`ci.yml`](../.github/workflows/ci.yml) regression job |
+| Unit, integration, property and fuzz tests | `npm test`: 185 passing across [`tests/unit/`](../tests/unit/), [`tests/fixtures/`](../tests/fixtures/), [`tests/property/`](../tests/property/), [`tests/fuzz/`](../tests/fuzz/), [`tests/lsp/`](../tests/lsp/) |
+| No known critical corruption or crash defects | [`malformed.test.ts`](../tests/fuzz/malformed.test.ts), [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md), regression tests in [`tests/unit/rules/`](../tests/unit/rules/) |
+| Complete public API and configuration reference | [`API.md`](API.md), [`CONFIGURATION.md`](CONFIGURATION.md), [`README.md`](../README.md), [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md) |
 
 ---
 

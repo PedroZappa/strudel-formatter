@@ -452,7 +452,7 @@ Waivers are tied to the recorded hardware/runtime and dependency versions. Re-me
 ### Exit criteria
 
 - [x] Every mandatory acceptance criterion is met or the release is not declared production-ready. Production readiness is **not** declared: LSP adoption is pending and four P95 targets are waived with evidence.
-- [ ] Every discovered bug has a permanent regression test. The ASI, per-call profile, mid-line range, and `throw`/`yield` defects have regression tests; the `check-commands` recipe and packaging-file defects were verified manually only (see [`ROADMAP.md`](ROADMAP.md#m0--restore-a-trustworthy-verification-gate) and [`ROADMAP.md`](ROADMAP.md#m3--make-the-library-installable-and-documented-deployment-blocker)).
+- [x] Every discovered bug has a permanent regression test. The ASI, per-call profile, mid-line range, and `throw`/`yield` defects have dedicated tests; the `check-commands` recipe and packaging-file defects are covered by `tests/unit/tooling/regressions.test.ts`.
 - [x] Documentation matches actual behavior.
 - [x] Versioned release includes parser version constraints and license information. Package metadata for `0.1.0` is prepared; the actual npm publish remains approval-gated.
 
