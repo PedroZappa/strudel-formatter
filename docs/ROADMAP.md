@@ -1,0 +1,201 @@
+# Production Readiness Roadmap
+
+**Status:** Draft — created 2026-12-02. This is a plan, not a claim of implementation.
+**Goal:** Close the gaps found in the 2026-12-02 deployment-readiness assessment and independent code review so the formatter satisfies every mandatory criterion in [`SPEC.md`](../SPEC.md) §22.
+**Authority:** `SPEC.md` remains authoritative. If this roadmap and `SPEC.md` disagree, `SPEC.md` wins until it is amended.
+
+**Tracking:** Milestones use `## M<n>` headings and `- [ ]` tasks. Run `npm run next -- docs/ROADMAP.md` to print the first unchecked item; mark an item `[x]` only after its verification evidence is recorded. `npm run next` without arguments still tracks `IMPLEMENTATION_PLAN.md` and is unchanged by this roadmap.
+
+## Baseline (verified 2026-12-02)
+
+- `npm run typecheck` and `npm test` pass: **155 tests, 0 failures**. The formatter core works and is idempotent on representative Strudel/JavaScript source.
+- **Correctness defect (runtime-confirmed):** default `semi: false` can change program meaning. `const x=1;[1].forEach(f)` formats to `const x = 1\n[1].forEach(f)` with `changed: true` and no diagnostics; JavaScript parses that as subscripting `1[1]...`. This violates the most important invariant in `SPEC.md` §24 and the semantic-preservation requirement in §22.
+- **Config defect (runtime-confirmed):** per-call profiles are silently ineffective. `createFormatter({ profile: "preserve" }).format("a\n  .b()\n  .c()")` keeps the breaks, but `createFormatter().format(src, { profile: "preserve" })` returns `a.b().c()`. Direct options such as `chainStyle` work per-call. Cause: `src/config/resolve.ts:9–46` applies the preset before spreading the already-resolved instance config, so the preset is overwritten.
+- **`make ci` / `make verify` fail** at `check-commands` (`Makefile:102–107`): the inline `node -e` uses backslash-newline continuations inside a single-quoted shell argument, producing `SyntaxError: Expected unicode escape` on Node v26.14.0.
+- No CI workflow exists (no `.github/workflows/`).
+- `lsp/` contains only `format-adapter.ts` (42 lines: `offsetToPosition`, `fullDocumentEdit`). There is no range-formatting position conversion, `textDocument/formatting` or `rangeFormatting` handler, capability advertisement, config precedence, stale-version/cancellation handling, server, or LSP test suite — despite all Phase 5 items being checked in `IMPLEMENTATION_PLAN.md`.
+- `package.json` is `version: 0.0.0`, `private: true`, with no `main`, `types`, or `exports`; `docs/API.md:133` nevertheless instructs `import { createFormatter } from "strudel-formatter"`, which cannot resolve. There is no root `README.md`.
+- `benchmarks/results/phase6-performance.json`: **5 of 12 workloads miss the P95 budget** (`large-composition` 146.56 ms vs 50 ms, `comment-heavy` 57.05 vs 50, `long-method-chains` 31.05 vs 10, `real-world` 36.79 vs 10, `large-arrays-and-objects` 23.23 vs 10). The ≤5,000 and ≤10,000-line tiers have no datasets.
+- Documentation drift: `docs/README.md` claims Phase 0–7 complete and `IMPLEMENTATION_PLAN.md` marks §22 criteria met, but the LSP and performance evidence is missing. "Publish known limitations" is checked without a dedicated limitations document. Property tests replay 8 fixed seeds and the fuzz test is random character soup, both shallower than `docs/TESTING.md` describes.
+- **Lower-priority finding (code-confirmed, not executed):** range formatting renders a selected mid-line node at column 0 (`src/formatter.ts:132–151`), so width and alignment decisions can be wrong. Tests only cover a node starting its own line.
+
+## Principles
+
+1. **Correctness first.** The ASI defect in M1 outranks all release/packaging work: a formatter that changes program meaning must not ship.
+2. **Fix the gate early.** No completion claim is valid until `make ci` is green locally and in CI.
+3. **Evidence over checkboxes.** Every `[x]` needs a recorded command result, test name, benchmark file, or document link.
+4. **Correctness over aggressiveness** (`SPEC.md` §23). Never trade musical preservation for layout consistency.
+5. **Every fixed bug gets a permanent regression test** (`SPEC.md` §23.16).
+6. **Use existing tooling.** `package.json` scripts are authoritative; any new npm script needs a matching `Makefile` target because `check-commands` enforces parity. Do not add dependencies without explicit approval.
+7. **Scope discipline.** Atlas integration, semantic analysis, a second parser, and new line-breaking strategies remain out of scope unless `SPEC.md` changes.
+
+## Dependency order
+
+```text
+M0 (trustworthy gate) ──> M1 (correctness defects)
+                              │
+                              ├──> M2 (LSP criterion)
+                              ├──> M3 (packaging)
+                              ├──> M4 (performance)
+                              └──> M5 (docs/test fidelity)
+                                        │
+                                        v
+                                   M6 (sign-off)
+```
+
+M0 and M1 may be worked in parallel, but M6 requires all of M1–M5 complete. M2 and M3 each contain a decision gate that must be resolved before implementation.
+
+---
+
+## M0 — Restore a trustworthy verification gate (blocker)
+
+**Goal:** `make ci` exits 0 from a clean checkout and the same gate runs automatically.
+
+- [ ] Fix the `check-commands` recipe at `Makefile:102–107`. Replace the multi-line backslash-continued `node -e` with a single-line expression or a small checked-in script under `scripts/`. Keep the rule that every `package.json` script has a matching Make target.
+- [ ] Add `.github/workflows/ci.yml`: pinned Node version, `npm ci`, then `make ci` on push and pull request. No new dependencies.
+- [ ] Confirm the gate cannot pass silently: a deliberately broken script/Make-target pair must fail `check-commands` (verify once, then restore).
+
+**Acceptance:** `make ci` green locally and in CI; command-parity check actually executes.
+**Verification:** `make ci`.
+**Files:** `Makefile`, `.github/workflows/ci.yml` (new), optionally `scripts/`.
+
+---
+
+## M1 — Fix correctness defects before any release (blocker)
+
+**Goal:** Formatting never changes what the source means, and documented per-call options actually take effect.
+
+- [ ] Fix the ASI/semicolon defect. With `semi: false` (`src/rules/statements.ts:5–13`, `src/rules/program.ts:100–108`), emit a protective leading `;` before a statement whose first token could continue the previous statement (`[`, `(`, backtick, `+`, `-`, `/`, and similar), or preserve the original separator when removing it is unsafe. Do not simply change the default to `semi: true` unless the maintainer explicitly decides that (see Open decisions).
+- [ ] Add a regression fixture and unit test using the exact reproducer `const x=1;[1].forEach(f)`; assert the formatted output still parses as two statements and that `format(format(x)) === format(x)`.
+- [ ] Fix per-call profile resolution in `src/config/resolve.ts:9–46` so a request's `profile` preset is applied against the original request options before the already-resolved instance config is merged. Direct per-call options must keep taking precedence over the preset.
+- [ ] Add a regression test proving `createFormatter().format(src, { profile: "preserve" })` equals `createFormatter({ profile: "preserve" }).format(src)` for a broken-line chain (`a\n  .b()\n  .c()`), and that an explicit `chainStyle` still overrides the profile.
+- [ ] Fix or explicitly document the mid-line range layout limitation (`src/formatter.ts:132–151`); add a fixture where the selected node starts mid-line with surrounding indentation.
+- [ ] Scan for other separator-sensitive cases (template literals, comments, `return`, arrow bodies) and add fixtures if any change meaning.
+
+**Acceptance:** No semantic change at ASI boundaries; per-call profiles effective; all new regressions covered; existing 155 tests still pass.
+**Verification:** `npm test`, the two reproducer scripts from the baseline, `make ci`.
+**Files:** `src/rules/statements.ts`, `src/rules/program.ts`, `src/config/resolve.ts`, `src/formatter.ts`, `tests/unit/config/`, `tests/unit/range/`, `tests/fixtures/`.
+
+---
+
+## M2 — Close the LSP acceptance criterion (blocker; decision gate)
+
+**Goal:** `SPEC.md` §22 "Standard formatting integration" is met with evidence in this repository, or explicitly marked unmet.
+
+**Decision gate:** Does this repository own an LSP server, or is the server external (`strudel-lsp-server`)? Record the answer as a new ADR in `docs/DECISIONS.md` before implementing either option.
+
+- [ ] Record the LSP ownership decision in `docs/DECISIONS.md` (new ADR) and update `docs/LSP_INTEGRATION.md` accordingly.
+- [ ] If the server is **external**: add a `tests/lsp/` suite that exercises bidirectional position conversion (`docs/DECISIONS.md:104` requires it), full-document edits, range-formatting requests, configuration propagation, UTF-16 positions (including emoji and CRLF), empty and invalid documents, stale versions, cancellation, and concurrent requests. Document precisely which responsibilities the external server owns and how they are verified.
+- [ ] If the server is **in-repo**: implement it outside `src/` with `textDocument/formatting` and `textDocument/rangeFormatting`, configuration precedence, current-version checks, cancellation, and capability advertisement limited to implemented features; add the same test suite. Keep all editor/protocol logic out of `src/`.
+- [ ] Correct Phase 5 `[x]` items in `docs/IMPLEMENTATION_PLAN.md` and the "already implemented" text in `docs/INTEGRATION_TASKS.md` so claims match the artifacts that exist here.
+- [ ] If any LSP behavior cannot be verified in this repository, mark the §22 LSP criterion unmet and carry that into M6; do not sign off on external evidence alone without a recorded link to it.
+- [ ] If a new `tests/lsp/` npm script is added, add the matching `Makefile` target before running `make check-commands`.
+
+**Acceptance:** LSP criterion marked met with linked evidence, or explicitly blocked; `src/` has no LSP imports; core suite still runs without launching a server.
+**Verification:** `npm test`, the LSP suite command, and a search for LSP imports under `src/`.
+**Files:** `lsp/`, `tests/lsp/` (new), `docs/DECISIONS.md`, `docs/LSP_INTEGRATION.md`, `docs/IMPLEMENTATION_PLAN.md`, `docs/INTEGRATION_TASKS.md`, `package.json` and `Makefile` if a test script is added.
+
+---
+
+## M3 — Make the library installable and documented (deployment blocker)
+
+**Goal:** A consumer can install/import a versioned package with a documented contract.
+
+**Decision gate:** Publish to npm, or consume internally? Record the choice. Publishing requires removing `private`, assigning a real version, and confirming AGPL-3.0-only obligations; internal consumption requires a stable documented import path instead.
+
+- [ ] Decide publication vs internal consumption and record it in `docs/DECISIONS.md`.
+- [ ] Set a real version in `package.json` and `package-lock.json` (suggest `0.1.0` for a first release) and add `main`, `types`, and `exports` pointing at the built entry point. Add `files`, `engines`, `repository`, and `license` metadata if publishing.
+- [ ] Add a root `README.md` with installation, a minimal `createFormatter().format(...)` example, the pinned parser/Node compatibility, and links to `docs/`. Make sure `docs/API.md:133`'s import example actually resolves.
+- [ ] Verify the build output is consumable: declarations are emitted (`declaration: true` already set), only the public API in `src/index.ts` is exported, and `npm pack --dry-run` contains the intended files with no build/test artifacts.
+- [ ] Run a smoke test from a clean consumer directory that imports the built package and formats a representative Strudel snippet. Obtain approval before any dependency install this requires.
+
+**Acceptance:** Package has a version and entry point; `npm pack --dry-run` is clean; a fresh consumer can import the public API; license/version metadata correct.
+**Verification:** `npm run build`, `npm pack --dry-run`, consumer smoke test.
+**Files:** `package.json`, `package-lock.json`, `README.md` (new), `tsconfig.json` if exports change, `docs/DECISIONS.md`, `docs/API.md`.
+
+---
+
+## M4 — Meet or formally waive the performance targets
+
+**Goal:** Every workload has a measured P95 and each deviation is either fixed or explicitly waived with evidence.
+
+- [ ] Add the missing ≤5,000-line and ≤10,000-line datasets to `benchmarks/datasets/` and document them in `benchmarks/datasets/README.md`.
+- [ ] Re-run `npm run phase6:bench` on the recorded hardware/runtime and store the result file with hardware, runtime, parser/formatter versions, percentiles, and memory.
+- [ ] Profile the five budget misses, starting with `large-composition` (146.56 ms vs 50 ms). Optimize only measured hotspots; keep preservation, determinism, and the new ASI tests green.
+- [ ] Either bring all workloads under budget or record a formal, evidence-backed waiver per workload. Update the `[x]` P95 target items in `docs/IMPLEMENTATION_PLAN.md` to reflect reality.
+- [ ] Note that `benchmarks/compare-performance.js` currently only prints percentile deltas and does not set an exit code. Extend it or add a wrapper so CI can fail on a configured regression threshold, and wire it into the workflow from M0 without making the gate flaky.
+
+**Acceptance:** All 14 workloads have P95 numbers; targets met or waived with recorded evidence; regression comparison available in CI.
+**Verification:** `npm run phase6:bench`, `node benchmarks/compare-performance.js <base.json> <candidate.json> <thresholdPercent>`, `npm test`.
+**Files:** `benchmarks/datasets/`, `benchmarks/results/`, `benchmarks/compare-performance.js`, performance-sensitive `src/` modules, `docs/IMPLEMENTATION_PLAN.md`, `.github/workflows/ci.yml`.
+
+---
+
+## M5 — Align documentation and test fidelity with the claims
+
+**Goal:** Documentation describes actual behavior and tests match the documented strategy.
+
+- [ ] Add `docs/KNOWN_LIMITATIONS.md` covering: recovery output not stable across parser versions, unsupported syntax preserved verbatim, quote-conversion constraints, no semantic analysis, the LSP boundary, the ASI policy adopted in M1, and any performance waivers from M4. Link it from `docs/README.md`.
+- [ ] Strengthen the property tests to generate structured valid and malformed source rather than replaying 8 fixed seeds, matching `docs/TESTING.md` §"Property-based tests".
+- [ ] Strengthen the fuzz test with structured generators: nested calls/containers, long chains, unterminated strings/templates, unbalanced delimiters, comment styles, mixed line endings, and Unicode — not only random characters. Keep the no-crash and determinism assertions.
+- [ ] Update `docs/README.md` status and the stale Phase 2 hardware note in `docs/IMPLEMENTATION_PLAN.md` (darwin/M4 Pro note vs recorded linux/i9 measurements) so stored evidence is consistent.
+- [ ] Re-check every §22 row against recorded evidence and fix any remaining doc/behavior mismatch.
+
+**Acceptance:** Documented strategies are implemented; limitations are published; no claim remains without evidence.
+**Verification:** `npm test`, documentation review against `SPEC.md` §22.
+**Files:** `docs/KNOWN_LIMITATIONS.md` (new), `docs/README.md`, `docs/IMPLEMENTATION_PLAN.md`, `tests/property/`, `tests/fuzz/`.
+
+---
+
+## M6 — Production-readiness sign-off
+
+**Goal:** Declare production-ready only when every mandatory criterion has linked evidence.
+
+- [ ] Complete the acceptance matrix below with a link to the test, benchmark result, document, or CI run that proves each row.
+- [ ] Confirm every discovered bug has a permanent regression test (`SPEC.md` §23.16), including the ASI and per-call profile defects from M1.
+- [ ] Confirm no blocker from M0–M5 remains open; record any waiver and its approver.
+- [ ] Update `docs/README.md` status from "Phase 7 complete" to a production-ready statement only after the matrix is complete, and cut the release version from M3.
+
+**Acceptance:** All §22 rows have evidence; no open blockers; version and release notes published.
+**Verification:** `make ci`, `npm run phase6:bench`, final matrix review.
+**Files:** `docs/README.md`, this roadmap (acceptance matrix), release metadata.
+
+### Acceptance matrix (`SPEC.md` §22)
+
+| Requirement | Evidence to attach before sign-off |
+|---|---|
+| Independent formatter module | `src/` build + public API test |
+| Reuses independent Strudel parser | Parser dependency pin + probe result |
+| Syntax-aware formatting | Rule unit tests + normalized CST fixtures |
+| Layout engine | Printer/layout unit tests |
+| No intentional musical behaviour changes | ASI regression tests from M1 + preservation fixtures + property tests |
+| Mini-notation preservation | Mini-notation fixtures |
+| Comment preservation | Comment fixtures + preservation checks |
+| Typed and validated configuration | Config tests, including per-call profiles from M1 + `docs/CONFIGURATION.md` |
+| Full-document formatting | API fixtures |
+| Safe range formatting | Range tests, including the mid-line case from M1 |
+| Handles incomplete code | Recovery fixtures + error-policy tests |
+| Determinism | Property + repeated-run tests |
+| Idempotency | Every fixture + property tests |
+| Standard LSP integration | M2 decision + LSP suite / external verification link |
+| Percentile-based benchmarks | `benchmarks/results/phase6-performance.json` + M4 updates |
+| Unit, integration, property and fuzz tests | `npm test` result + M5 updates |
+| No known critical corruption or crash defects | Fuzz results + regression inventory |
+| Complete public API and configuration reference | `docs/API.md`, `docs/CONFIGURATION.md`, root `README.md` |
+
+---
+
+## Out of scope
+
+- Atlas integration beyond documentation (`docs/INTEGRATION_TASKS.md`).
+- A second parser, copied grammar artifacts, or semantic analysis on the basic formatting path.
+- Advanced line-breaking strategies without a justifying fixture.
+- Musical optimization or code transformation; the formatter remains a presentation tool (`SPEC.md` §24).
+
+## Open decisions required from the maintainer
+
+1. **Semicolon safety policy** — insert protective leading semicolons while keeping `semi: false` (recommended; matches common JS formatters), or change the default to `semi: true`? (M1)
+2. **LSP ownership** — in-repo server or external `strudel-lsp-server`? (M2)
+3. **Distribution** — publish to npm or consume internally? (M3)
+4. **Performance** — optimize to budget or accept documented waivers? (M4)
+5. **CI platform** — GitHub Actions is assumed; confirm or substitute. (M0)

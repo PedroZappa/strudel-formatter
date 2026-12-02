@@ -34,7 +34,8 @@ These decisions are enforced before implementation:
 5. [`CONFIGURATION.md`](CONFIGURATION.md) — options, defaults, validation, profiles.
 6. [`PARSER_RESEARCH.md`](PARSER_RESEARCH.md) — verified parser contract, CST coverage, decisions, and open risks.
 7. [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) — phased plan with testable milestones.
-8. [`TESTING.md`](TESTING.md) — test architecture and acceptance gates.
+8. [`ROADMAP.md`](ROADMAP.md) — remaining work to reach production readiness.
+9. [`TESTING.md`](TESTING.md) — test architecture and acceptance gates.
 
 ## Documentation conventions
 
