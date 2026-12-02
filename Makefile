@@ -43,7 +43,7 @@ D = $(shell tput sgr0 2>/dev/null)
 _SUCCESS = [$(GRN)SUCCESS$(D)]
 _INFO    = [$(BLU)INFO$(D)]
 
-.PHONY: all build typecheck test test-filtered next phase0-probe phase0-bench phase1-bench benchmarks check-commands verify ci install-dev clean docs docs-open help
+.PHONY: all build typecheck test test-filtered next phase0-probe phase0-bench phase1-bench phase2-bench phase6-bench benchmarks check-commands verify ci install-dev clean docs docs-open help
 
 #==============================================================================#
 #                                  RULES                                       #
@@ -93,18 +93,23 @@ phase1-bench:	## Measure no-op formatting latency (BENCH_PHASE1_ITERATIONS overr
 	@PHASE1_BENCH_ITERATIONS=$(BENCH_PHASE1_ITERATIONS) $(NPM) run phase1:bench
 	@echo "$(YEL)* $(_SUCCESS) Phase 1 baseline updated$(D)"
 
+phase2-bench:	## Measure full formatter latency (updates committed baseline)
+	@echo "$(YEL)Measuring full formatter latency...$(D)"
+	@$(NPM) run phase2:bench
+	@echo "$(YEL)* $(_SUCCESS) Phase 2 baseline updated$(D)"
+
+phase6-bench:	## Run Phase 6 performance and reliability benchmark
+	@echo "$(YEL)Measuring Phase 6 performance...$(D)"
+	@$(NPM) run phase6:bench
+	@echo "$(YEL)* $(_SUCCESS) Phase 6 benchmark completed$(D)"
+
 benchmarks: phase0-bench phase1-bench	## Run all benchmark suites (updates committed baselines)
 
 ##@ Verification Rules ✅
 
 check-commands:	## Verify every package.json script has a matching Make target
 	@echo "$(YEL)Checking command coverage...$(D)"
-	@$(NODE) -e 'const fs = require("node:fs"); \
-		const scripts = Object.keys(require("./package.json").scripts || {}); \
-		const targets = new Set(fs.readFileSync("Makefile", "utf8").split("\n").map(line => (line.match(/^([A-Za-z0-9_-]+):/) || [])[1]).filter(Boolean)); \
-		const missing = scripts.filter(script => !targets.has(script.replace(/:/g, "-"))); \
-		if (missing.length > 0) { console.error("Missing Makefile targets for npm scripts: " + missing.join(", ")); process.exit(1); } \
-		console.log("All npm scripts have Makefile targets");'
+	@$(NODE) scripts/check-commands.js
 	@echo "$(YEL)* $(_SUCCESS) Command coverage complete$(D)"
 
 verify: typecheck test check-commands	## Run the local gate (types, tests, command coverage)

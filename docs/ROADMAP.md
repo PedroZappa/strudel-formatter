@@ -51,13 +51,15 @@ M0 and M1 may be worked in parallel, but M6 requires all of M1–M5 complete. M2
 
 **Goal:** `make ci` exits 0 from a clean checkout and the same gate runs automatically.
 
-- [ ] Fix the `check-commands` recipe at `Makefile:102–107`. Replace the multi-line backslash-continued `node -e` with a single-line expression or a small checked-in script under `scripts/`. Keep the rule that every `package.json` script has a matching Make target.
-- [ ] Add `.github/workflows/ci.yml`: pinned Node version, `npm ci`, then `make ci` on push and pull request. No new dependencies.
-- [ ] Confirm the gate cannot pass silently: a deliberately broken script/Make-target pair must fail `check-commands` (verify once, then restore).
+- [x] Fix the `check-commands` recipe in `Makefile` (formerly lines 102–107). Replace the multi-line backslash-continued `node -e` with a single-line expression or a small checked-in script under `scripts/`. Keep the rule that every `package.json` script has a matching Make target.
+- [x] Add `.github/workflows/ci.yml`: pinned Node version, `npm ci`, then `make ci` on push and pull request. No new dependencies.
+- [x] Confirm the gate cannot pass silently: a deliberately broken script/Make-target pair must fail `check-commands` (verify once, then restore).
 
 **Acceptance:** `make ci` green locally and in CI; command-parity check actually executes.
 **Verification:** `make ci`.
 **Files:** `Makefile`, `.github/workflows/ci.yml` (new), optionally `scripts/`.
+
+**Evidence (2026-12-02):** Recipe now runs `node scripts/check-commands.js`; added the missing `phase2-bench` and `phase6-bench` Make targets that the broken recipe had hidden. `make ci` exits 0 locally (typecheck, 155 tests, command coverage). A fixture with an unmatched script exits 1 with `Missing Makefile targets for npm scripts: phase2:bench`; temporarily adding `zzz:verify` to `package.json` made `make check-commands` exit 2 with `Missing Makefile targets for npm scripts: zzz:verify`, then `package.json` was restored byte-for-byte. `.github/workflows/ci.yml` pins Node 26.14.0 and runs `npm ci` + `make ci` on push/PR; the remote CI run itself has not been observed yet.
 
 ---
 
@@ -65,8 +67,8 @@ M0 and M1 may be worked in parallel, but M6 requires all of M1–M5 complete. M2
 
 **Goal:** Formatting never changes what the source means, and documented per-call options actually take effect.
 
-- [ ] Fix the ASI/semicolon defect. With `semi: false` (`src/rules/statements.ts:5–13`, `src/rules/program.ts:100–108`), emit a protective leading `;` before a statement whose first token could continue the previous statement (`[`, `(`, backtick, `+`, `-`, `/`, and similar), or preserve the original separator when removing it is unsafe. Do not simply change the default to `semi: true` unless the maintainer explicitly decides that (see Open decisions).
-- [ ] Add a regression fixture and unit test using the exact reproducer `const x=1;[1].forEach(f)`; assert the formatted output still parses as two statements and that `format(format(x)) === format(x)`.
+- [x] Fix the ASI/semicolon defect. With `semi: false`, keep the separator `;` on the preceding statement's line when the next statement starts with a token that could continue it (`[`, `(`, backtick, `+`, `-`, `/`). A leading `;` before the next statement was rejected: the parser folds it into the previous node and breaks idempotency. `semi: true` remains the default-free alternative only by explicit decision.
+- [x] Add a regression fixture and unit test using the exact reproducer `const x=1;[1].forEach(f)`; assert the formatted output still parses as two statements and that `format(format(x)) === format(x)`.
 - [ ] Fix per-call profile resolution in `src/config/resolve.ts:9–46` so a request's `profile` preset is applied against the original request options before the already-resolved instance config is merged. Direct per-call options must keep taking precedence over the preset.
 - [ ] Add a regression test proving `createFormatter().format(src, { profile: "preserve" })` equals `createFormatter({ profile: "preserve" }).format(src)` for a broken-line chain (`a\n  .b()\n  .c()`), and that an explicit `chainStyle` still overrides the profile.
 - [ ] Fix or explicitly document the mid-line range layout limitation (`src/formatter.ts:132–151`); add a fixture where the selected node starts mid-line with surrounding indentation.
@@ -75,6 +77,8 @@ M0 and M1 may be worked in parallel, but M6 requires all of M1–M5 complete. M2
 **Acceptance:** No semantic change at ASI boundaries; per-call profiles effective; all new regressions covered; existing 155 tests still pass.
 **Verification:** `npm test`, the two reproducer scripts from the baseline, `make ci`.
 **Files:** `src/rules/statements.ts`, `src/rules/program.ts`, `src/config/resolve.ts`, `src/formatter.ts`, `tests/unit/config/`, `tests/unit/range/`, `tests/fixtures/`.
+
+**Evidence (2026-12-02, ASI tasks):** Maintainer chose protective semicolons with `semi: false` retained (Open decision 1). `const x=1;[1].forEach(f)` now formats to `const x = 1;\n[1].forEach(f)`, re-parses as `variable_declaration` + `expression_statement`, and is idempotent; trailing comments, blank lines, initial hazardous statements, and the equivalent block case are also idempotent. Added `tests/unit/rules/semicolons.test.ts` and `tests/fixtures/whitespace-and-operators/asi-protective-semicolon/`. `make ci` exits 0 with 163 tests passing.
 
 ---
 
@@ -194,7 +198,7 @@ M0 and M1 may be worked in parallel, but M6 requires all of M1–M5 complete. M2
 
 ## Open decisions required from the maintainer
 
-1. **Semicolon safety policy** — insert protective leading semicolons while keeping `semi: false` (recommended; matches common JS formatters), or change the default to `semi: true`? (M1)
+1. **Semicolon safety policy (resolved 2026-12-02)** — keep `semi: false` and preserve the separator on the preceding statement's line when the next statement is hazardous. Implemented in M1.
 2. **LSP ownership** — in-repo server or external `strudel-lsp-server`? (M2)
 3. **Distribution** — publish to npm or consume internally? (M3)
 4. **Performance** — optimize to budget or accept documented waivers? (M4)

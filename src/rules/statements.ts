@@ -1,6 +1,39 @@
 import { concat, text } from "../layout/builders";
+import type { CstNode } from "../parser/cst-types";
 import { formatNode } from "./dispatch";
 import type { FormatRule, RuleContext } from "./types";
+
+// With `semi: false`, a statement starting with one of these tokens can be
+// parsed as a continuation of the preceding statement instead of a new one.
+const ASI_HAZARD_PREFIXES: ReadonlySet<string> = new Set([
+  "[",
+  "(",
+  "`",
+  "+",
+  "-",
+  "/",
+]);
+
+export function needsProtectiveSemicolon(
+  node: CstNode,
+  context: RuleContext,
+  hasPreviousStatement: boolean,
+): boolean {
+  if (context.config.semi || !hasPreviousStatement || node.kind === "comment") {
+    return false;
+  }
+  const first = node.text.trimStart()[0];
+  return first !== undefined && ASI_HAZARD_PREFIXES.has(first);
+}
+
+// Comment-bearing statements are emitted verbatim, so their own semicolon
+// (when present) already survives formatting and must not be added twice.
+export function preservesSemicolonVerbatim(node: CstNode): boolean {
+  return (
+    node.children().some((child) => child.kind === "comment") &&
+    node.text.trimEnd().endsWith(";")
+  );
+}
 
 function statementSemicolon(nodeKind: string, context: RuleContext): string {
   if (!context.config.semi) return "";

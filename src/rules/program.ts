@@ -2,6 +2,10 @@ import { concat, hardline, emptyLine, text, verbatim } from "../layout/builders"
 import { trailingCommentStarts } from "../syntax/comments";
 import type { CstNode } from "../parser/cst-types";
 import { formatNode } from "./dispatch";
+import {
+  needsProtectiveSemicolon,
+  preservesSemicolonVerbatim,
+} from "./statements";
 import type { FormatRule, RuleContext } from "./types";
 
 const IGNORE_DIRECTIVES: ReadonlySet<string> = new Set([
@@ -34,6 +38,10 @@ export const sourceFileRule: FormatRule = (node, context) => {
 
   let ignoreNext = false;
   let regionActive = false;
+  let hasPreviousStatement = false;
+  let lastStatementPartIndex = -1;
+  let lastStatementNode: CstNode | undefined;
+  let lastStatementIgnored = false;
 
   for (let index = 0; index < children.length; index += 1) {
     const child = children[index]!;
@@ -96,6 +104,18 @@ export const sourceFileRule: FormatRule = (node, context) => {
     const ignored = ignoreNext || regionActive;
     ignoreNext = false;
 
+    if (
+      needsProtectiveSemicolon(child, context, hasPreviousStatement) &&
+      lastStatementPartIndex >= 0 &&
+      !lastStatementIgnored &&
+      lastStatementNode !== undefined &&
+      !preservesSemicolonVerbatim(lastStatementNode)
+    ) {
+      // Keep the separator on the preceding statement's line: the parser folds
+      // a leading `;` into that statement, so a prefix would not reparse stably.
+      parts.splice(lastStatementPartIndex + 1, 0, text(";"));
+    }
+
     const gap = context.source.slice(previousEnd, child.span.startUtf16);
     if (index > 0) {
       parts.push(
@@ -107,11 +127,11 @@ export const sourceFileRule: FormatRule = (node, context) => {
       );
     }
 
-    if (ignored) {
-      parts.push(verbatim(child.text));
-    } else {
-      parts.push(formatNode(child, context));
-    }
+    parts.push(ignored ? verbatim(child.text) : formatNode(child, context));
+    lastStatementPartIndex = parts.length - 1;
+    lastStatementNode = child;
+    lastStatementIgnored = ignored;
+    hasPreviousStatement = true;
     previousEnd = child.span.endUtf16;
   }
 
