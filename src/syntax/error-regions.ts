@@ -10,6 +10,12 @@ export interface SyntaxAnalysis {
 }
 
 export function analyzeSyntaxErrors(view: CstView): SyntaxAnalysis {
+  // Tree-sitter propagates error/missing flags to ancestors. A clean root
+  // therefore means no node in the tree needs error-region handling.
+  if (!view.root.hasError) {
+    return { regions: [], diagnostics: [], parserErrors: 0, hasErrors: false };
+  }
+
   const regions: ProtectedRegion[] = [];
   const diagnostics: FormatDiagnostic[] = [];
 

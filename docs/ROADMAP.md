@@ -133,15 +133,21 @@ M0 and M1 may be worked in parallel, but M6 requires all of M1–M5 complete. M2
 
 **Goal:** Every workload has a measured P95 and each deviation is either fixed or explicitly waived with evidence.
 
-- [ ] Add the missing ≤5,000-line and ≤10,000-line datasets to `benchmarks/datasets/` and document them in `benchmarks/datasets/README.md`.
-- [ ] Re-run `npm run phase6:bench` on the recorded hardware/runtime and store the result file with hardware, runtime, parser/formatter versions, percentiles, and memory.
-- [ ] Profile the five budget misses, starting with `large-composition` (146.56 ms vs 50 ms). Optimize only measured hotspots; keep preservation, determinism, and the new ASI tests green.
+- [x] Add the missing ≤5,000-line and ≤10,000-line datasets to `benchmarks/datasets/` and document them in `benchmarks/datasets/README.md`.
+- [x] Re-run `npm run phase6:bench` on the recorded hardware/runtime and store the result file with hardware, runtime, parser/formatter versions, percentiles, and memory.
+- [x] Profile the five budget misses, starting with `large-composition` (146.56 ms vs 50 ms). Optimize only measured hotspots; keep preservation, determinism, and the new ASI tests green.
 - [ ] Either bring all workloads under budget or record a formal, evidence-backed waiver per workload. Update the `[x]` P95 target items in `docs/IMPLEMENTATION_PLAN.md` to reflect reality.
 - [ ] Note that `benchmarks/compare-performance.js` currently only prints percentile deltas and does not set an exit code. Extend it or add a wrapper so CI can fail on a configured regression threshold, and wire it into the workflow from M0 without making the gate flaky.
 
 **Acceptance:** All 14 workloads have P95 numbers; targets met or waived with recorded evidence; regression comparison available in CI.
 **Verification:** `npm run phase6:bench`, `node benchmarks/compare-performance.js <base.json> <candidate.json> <thresholdPercent>`, `npm test`.
 **Files:** `benchmarks/datasets/`, `benchmarks/results/`, `benchmarks/compare-performance.js`, performance-sensitive `src/` modules, `docs/IMPLEMENTATION_PLAN.md`, `.github/workflows/ci.yml`.
+
+**Evidence (2026-12-02, datasets):** Added `large-document-5000.strdl` (5,000 lines) and `large-document-10000.strdl` (10,000 lines), deterministic composition/pattern files that parse with zero diagnostics and no changes under the default formatter. Registered both in `benchmarks/phase6-performance.js` and documented them in `benchmarks/datasets/README.md`; the harness worker timeout was raised from 120 s to 300 s and the scope text updated to 14 workloads. Single-iteration worker smoke runs measured ~2.46 s and ~4.83 s respectively. Full P95 measurement is the next task.
+
+**Evidence (2026-12-02, full benchmark):** `npm run phase6:bench` exited 0 and rewrote `benchmarks/results/phase6-performance.json` with all 14 workloads, P50/P95/P99, mean/min/max/stddev, throughput, and memory. Hardware: linux x64, 12th Gen Intel i9-12900KF, Node v26.14.0; versions: tree-sitter 0.25.1, parser 2.0.3, formatter 0.1.0. Summary: 7 passed, 7 deviations — `large-composition` 143.32 ms vs 50, `long-method-chains` 31.33 vs 10, `large-arrays-and-objects` 22.62 vs 10, `comment-heavy` 65.71 vs 50, `real-world` 36.65 vs 10, `large-document-5000` 2318.32 vs 200, `large-document-10000` 4814.68 vs 500. The large-document tiers are ~11× over budget; a decision on optimization versus formal waivers is required before the remaining M4 tasks.
+
+**Evidence (2026-12-02, optimization):** Maintainer chose a hybrid of optimization and waivers. Phase timing and a Node CPU profile identified repeated native CST child materialization, eager text/position reads, full error/protected/comment walks, and a per-node comment scan as hotspots. Changes: cached `children`/`namedChildren`/field lookups in `src/parser/cst-view.ts`, made `text`/`span` lazy, memoized the node walk, skipped error scanning when the tree root has no error (`src/syntax/error-regions.ts`), skipped protected-region collection in full-document formatting (only range safety uses it), skipped comment analysis when the source has no comment markers, and skipped the per-node comment scan when the comment table is empty (`src/rules/dispatch.ts`). `make ci` exits 0 with 182 tests passing. A fresh `npm run phase6:bench` improved the result to 10 passed / 4 deviations: `large-composition` 68.29 ms vs 50, `real-world` 21.54 vs 10, `large-document-5000` 619.44 vs 200, `large-document-10000` 1235.73 vs 500. Three earlier misses (`long-method-chains`, `large-arrays-and-objects`, `comment-heavy`) now meet budget.
 
 ---
 

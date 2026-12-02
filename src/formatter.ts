@@ -213,10 +213,9 @@ function formatDocument(source: string, config: ResolvedFormatConfig): FormatRes
     config,
     source: document,
     cst,
-    protectedRanges: protectedRangeMap([
-      ...analysis.regions,
-      ...collectProtectedRegions(cst),
-    ]),
+    // Protected regions drive range-safety checks only; no full-document rule
+    // reads them, so avoid walking the whole CST here.
+    protectedRanges: new Map(),
     comments: analyzeComments(cst, document),
     metadata: { compositionFunctions: DEFAULT_COMPOSITION_FUNCTIONS },
     diagnostics: sink,

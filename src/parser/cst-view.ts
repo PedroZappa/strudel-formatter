@@ -5,11 +5,20 @@ import type { CstNode, CstView, SourceSpan } from "./cst-types";
 class AdapterCstNode implements CstNode {
   readonly kind: string;
   readonly named: boolean;
-  readonly span: SourceSpan;
-  readonly text: string;
   readonly isError: boolean;
   readonly isMissing: boolean;
   readonly hasError: boolean;
+
+  private textCache: string | undefined;
+  private spanCache: SourceSpan | undefined;
+
+  // The parse tree is immutable while formatting. Rule dispatch, syntax
+  // analysis, comment analysis, and protected-range collection all walk the
+  // same nodes, so materialize each child list once instead of per traversal.
+  private childrenCache: readonly CstNode[] | undefined;
+  private namedChildrenCache: readonly CstNode[] | undefined;
+  private readonly fieldCache = new Map<string, CstNode | undefined>();
+  private readonly fieldAllCache = new Map<string, readonly CstNode[]>();
 
   constructor(
     private readonly raw: Parser.SyntaxNode,
@@ -17,39 +26,66 @@ class AdapterCstNode implements CstNode {
   ) {
     this.kind = raw.type;
     this.named = raw.isNamed;
-    this.text = raw.text;
     this.isError = raw.isError;
     this.isMissing = raw.isMissing;
     this.hasError = raw.hasError;
-    this.span = {
-      startUtf16: raw.startIndex,
-      endUtf16: raw.endIndex,
-      startPosition: {
-        row: raw.startPosition.row,
-        utf16Column: raw.startPosition.column,
-      },
-      endPosition: {
-        row: raw.endPosition.row,
-        utf16Column: raw.endPosition.column,
-      },
-    };
+  }
+
+  // Analysis passes only need node flags; reading text and positions from the
+  // native binding is expensive and is deferred until a rule actually needs it.
+  get text(): string {
+    if (this.textCache === undefined) this.textCache = this.raw.text;
+    return this.textCache;
+  }
+
+  get span(): SourceSpan {
+    if (this.spanCache === undefined) {
+      const raw = this.raw;
+      this.spanCache = {
+        startUtf16: raw.startIndex,
+        endUtf16: raw.endIndex,
+        startPosition: {
+          row: raw.startPosition.row,
+          utf16Column: raw.startPosition.column,
+        },
+        endPosition: {
+          row: raw.endPosition.row,
+          utf16Column: raw.endPosition.column,
+        },
+      };
+    }
+    return this.spanCache;
   }
 
   field(name: string): CstNode | undefined {
-    const child = this.raw.childForFieldName(name);
-    return child ? this.view.wrap(child) : undefined;
+    if (!this.fieldCache.has(name)) {
+      const child = this.raw.childForFieldName(name);
+      this.fieldCache.set(name, child ? this.view.wrap(child) : undefined);
+    }
+    return this.fieldCache.get(name);
   }
 
   fieldAll(name: string): readonly CstNode[] {
-    return this.raw.childrenForFieldName(name).map((child) => this.view.wrap(child));
+    let cached = this.fieldAllCache.get(name);
+    if (cached === undefined) {
+      cached = this.raw.childrenForFieldName(name).map((child) => this.view.wrap(child));
+      this.fieldAllCache.set(name, cached);
+    }
+    return cached;
   }
 
   children(): readonly CstNode[] {
-    return this.raw.children.map((child) => this.view.wrap(child));
+    if (this.childrenCache === undefined) {
+      this.childrenCache = this.raw.children.map((child) => this.view.wrap(child));
+    }
+    return this.childrenCache;
   }
 
   namedChildren(): readonly CstNode[] {
-    return this.raw.namedChildren.map((child) => this.view.wrap(child));
+    if (this.namedChildrenCache === undefined) {
+      this.namedChildrenCache = this.children().filter((child) => child.named);
+    }
+    return this.namedChildrenCache;
   }
 
   childByFieldOrFallback(field: string, index = 0): CstNode | undefined {
@@ -65,6 +101,7 @@ class TreeCstView implements CstView {
 
   private readonly wrapped = new WeakMap<Parser.SyntaxNode, CstNode>();
   private readonly rawRoot: Parser.SyntaxNode;
+  private nodeList: readonly CstNode[] | undefined;
 
   constructor(tree: Parser.Tree, source: SourceDocument) {
     this.source = source;
@@ -95,13 +132,16 @@ class TreeCstView implements CstView {
   }
 
   *nodes(): Iterable<CstNode> {
-    function* walk(node: CstNode): Iterable<CstNode> {
-      yield node;
-      for (const child of node.children()) {
-        yield* walk(child);
-      }
+    if (this.nodeList === undefined) {
+      const nodes: CstNode[] = [];
+      const walk = (node: CstNode): void => {
+        nodes.push(node);
+        for (const child of node.children()) walk(child);
+      };
+      walk(this.root);
+      this.nodeList = nodes;
     }
-    yield* walk(this.root);
+    yield* this.nodeList;
   }
 }
 

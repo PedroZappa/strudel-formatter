@@ -205,6 +205,7 @@ export function formatNode(
   }
 
   if (
+    context.comments.size > 0 &&
     !COMMENT_AWARE_NODE_KINDS.has(node.kind) &&
     node.children().some((child) => child.kind === "comment")
   ) {

@@ -13,7 +13,9 @@ const { spawnSync } = require("node:child_process");
 
 const ITERATIONS = Number(process.env.PHASE6_BENCH_ITERATIONS ?? 30);
 const WARMUP = Number(process.env.PHASE6_BENCH_WARMUP ?? 5);
-const WORKER_TIMEOUT_MS = Number(process.env.PHASE6_BENCH_TIMEOUT_MS ?? 120_000);
+// 10,000-line workloads need longer than the original 120 s default at 30
+// iterations plus warmup; the timeout remains overridable from the environment.
+const WORKER_TIMEOUT_MS = Number(process.env.PHASE6_BENCH_TIMEOUT_MS ?? 300_000);
 
 const RESULTS_DIR = path.join(__dirname, "results");
 const RESULTS_FILE = path.join(RESULTS_DIR, "phase6-performance.json");
@@ -33,6 +35,8 @@ const DATASET_FILES = [
   "syntax-error-heavy.strdl",
   "long-multiline-expressions.strdl",
   "real-world.strdl",
+  "large-document-5000.strdl",
+  "large-document-10000.strdl",
 ];
 
 const BUDGETS = [
@@ -173,7 +177,7 @@ function main() {
 
   const results = {
     generatedAt: new Date().toISOString(),
-    scope: "Phase 6 performance and reliability benchmark across the 12 stored SPEC §13.3 datasets.",
+    scope: "Phase 6 performance and reliability benchmark across 14 stored datasets: the 12 SPEC §13.3 workloads plus 2 large-document workloads added in roadmap M4.",
     hardware: {
       platform: process.platform,
       arch: process.arch,

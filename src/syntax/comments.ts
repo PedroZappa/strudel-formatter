@@ -11,6 +11,10 @@ export function analyzeComments(
 ): CommentAttachmentTable {
   const table = new Map<number, CommentAttachment[]>();
 
+  // JavaScript/Strudel comments always start with one of these markers. A
+  // comment-free document needs no tree walk at all.
+  if (!source.text.includes("//") && !source.text.includes("/*")) return table;
+
   const visit = (node: CstNode): void => {
     const siblings = node.namedChildren();
 
