@@ -58,3 +58,37 @@ export function resolveConfig(input?: PartialFormatConfig): ResolvedFormatConfig
     }),
   });
 }
+
+// Each layer applies its own profile preset before its explicit options. A
+// per-request profile therefore overrides instance options, while explicit
+// request options still win over the request's preset.
+export function resolveConfigLayers(
+  ...inputs: readonly (PartialFormatConfig | undefined)[]
+): ResolvedFormatConfig {
+  let resolved = resolveConfig();
+
+  for (const input of inputs) {
+    if (!input) continue;
+    const preset = input.profile
+      ? PROFILE_PRESETS[input.profile] ?? {}
+      : {};
+
+    resolved = resolveConfig({
+      ...resolved,
+      ...preset,
+      ...input,
+      blankLines: {
+        ...resolved.blankLines,
+        ...preset.blankLines,
+        ...input.blankLines,
+      },
+      miniNotation: {
+        ...resolved.miniNotation,
+        ...preset.miniNotation,
+        ...input.miniNotation,
+      },
+    });
+  }
+
+  return resolved;
+}

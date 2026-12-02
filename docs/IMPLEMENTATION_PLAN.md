@@ -323,15 +323,17 @@ A parser contract test suite can:
 
 **Goal:** Expose formatter capabilities through LSP without contaminating the formatter core.
 
+**Status (2026-12-02):** Corrected by roadmap M2. This repository owns only the adapter, UTF-16 conversion helpers, and whole-document edit construction; protocol handlers and server behavior live in the external `strudel-lsp-server` repository (ADR-014). Published server formatting is indentation-only through `1.1.0`, so `SPEC.md` §22 LSP integration remains pending external adoption. Checked items below describe artifacts in this repository only.
+
 ### Work
 
 - [x] Add an LSP adapter outside the formatter module.
-- [x] Implement `textDocument/formatting` and `textDocument/rangeFormatting`.
-- [x] Resolve editor/workspace/document configuration in precedence order.
-- [x] Convert LSP UTF-16 positions to formatter ranges.
-- [x] Convert formatter output to text edits.
-- [x] Advertise only implemented capabilities.
-- [x] Handle current document version, cancellation, and multiple concurrent requests.
+- [ ] Implement `textDocument/formatting` and `textDocument/rangeFormatting`. (external server)
+- [ ] Resolve editor/workspace/document configuration in precedence order. (external server)
+- [x] Convert LSP UTF-16 positions to formatter ranges. (adapter helpers in this repository)
+- [x] Convert formatter output to text edits. (whole-document edits in this repository; range edits external)
+- [ ] Advertise only implemented capabilities. (external server)
+- [ ] Handle current document version, cancellation, and multiple concurrent requests. (external server)
 
 ### Modules touched
 
@@ -345,17 +347,17 @@ A parser contract test suite can:
 
 ### Testable milestones
 
-- [x] Full-document formatting request returns valid text edits.
-- [x] Range formatting request uses the formatter range engine.
-- [x] Configuration request precedence is observable in tests.
-- [x] Unicode positions convert correctly.
-- [x] Stale document versions are not formatted.
-- [x] Cancellation leaves no inconsistent state.
+- [ ] Full-document formatting request returns valid text edits. (adapter-level edit test exists; request-level verification is external)
+- [ ] Range formatting request uses the formatter range engine. (external server)
+- [ ] Configuration request precedence is observable in tests. (external server)
+- [x] Unicode positions convert correctly. (adapter tests in `tests/lsp/`)
+- [ ] Stale document versions are not formatted. (external server)
+- [ ] Cancellation leaves no inconsistent state. (external server)
 
 ### Exit criteria
 
-- [x] Correct capability advertisement.
-- [x] Integration works with the target editor workflow.
+- [ ] Correct capability advertisement. (external server)
+- [ ] Integration works with the target editor workflow. (pending external adoption)
 - [x] No editor-specific logic exists in formatter source.
 - [x] Formatter test suite still runs without launching LSP.
 

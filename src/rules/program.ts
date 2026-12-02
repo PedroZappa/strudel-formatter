@@ -3,6 +3,8 @@ import { trailingCommentStarts } from "../syntax/comments";
 import type { CstNode } from "../parser/cst-types";
 import { formatNode } from "./dispatch";
 import {
+  formatStatement,
+  isBareUnparsedKeyword,
   needsProtectiveSemicolon,
   preservesSemicolonVerbatim,
 } from "./statements";
@@ -41,7 +43,7 @@ export const sourceFileRule: FormatRule = (node, context) => {
   let hasPreviousStatement = false;
   let lastStatementPartIndex = -1;
   let lastStatementNode: CstNode | undefined;
-  let lastStatementIgnored = false;
+  let lastStatementVerbatim = false;
 
   for (let index = 0; index < children.length; index += 1) {
     const child = children[index]!;
@@ -87,13 +89,19 @@ export const sourceFileRule: FormatRule = (node, context) => {
       }
 
       const gap = context.source.slice(previousEnd, child.span.startUtf16);
+      const followsBareKeyword =
+        lastStatementNode !== undefined &&
+        isBareUnparsedKeyword(lastStatementNode) &&
+        !/[\r\n]/.test(gap);
       if (index > 0) {
         parts.push(
           trailing.has(child.span.startUtf16)
             ? text(" ")
             : gap.includes("\n\n")
               ? emptyLine
-              : hardline,
+              : followsBareKeyword
+                ? text(" ")
+                : hardline,
         );
       }
       parts.push(verbatim(child.text));
@@ -107,8 +115,9 @@ export const sourceFileRule: FormatRule = (node, context) => {
     if (
       needsProtectiveSemicolon(child, context, hasPreviousStatement) &&
       lastStatementPartIndex >= 0 &&
-      !lastStatementIgnored &&
+      !lastStatementVerbatim &&
       lastStatementNode !== undefined &&
+      !isBareUnparsedKeyword(lastStatementNode) &&
       !preservesSemicolonVerbatim(lastStatementNode)
     ) {
       // Keep the separator on the preceding statement's line: the parser folds
@@ -117,20 +126,32 @@ export const sourceFileRule: FormatRule = (node, context) => {
     }
 
     const gap = context.source.slice(previousEnd, child.span.startUtf16);
+    const followsBareKeyword =
+      lastStatementNode !== undefined &&
+      isBareUnparsedKeyword(lastStatementNode) &&
+      !/[\r\n]/.test(gap);
     if (index > 0) {
       parts.push(
         trailing.has(child.span.startUtf16)
           ? text(" ")
           : gap.includes("\n\n")
             ? emptyLine
-            : hardline,
+            : followsBareKeyword
+              ? text(" ")
+              : hardline,
       );
     }
 
-    parts.push(ignored ? verbatim(child.text) : formatNode(child, context));
+    const afterBareKeyword =
+      lastStatementNode !== undefined && isBareUnparsedKeyword(lastStatementNode);
+    parts.push(
+      ignored || afterBareKeyword
+        ? verbatim(child.text)
+        : formatStatement(child, context),
+    );
     lastStatementPartIndex = parts.length - 1;
     lastStatementNode = child;
-    lastStatementIgnored = ignored;
+    lastStatementVerbatim = ignored || afterBareKeyword;
     hasPreviousStatement = true;
     previousEnd = child.span.endUtf16;
   }

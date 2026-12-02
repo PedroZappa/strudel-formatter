@@ -6,6 +6,10 @@ export interface PrintOptions {
   readonly tabWidth: number;
   readonly useTabs: boolean;
   readonly endOfLine: "\n" | "\r\n";
+  // Range formatting starts partway through a line: its column affects group
+  // fitting, and continuation lines keep the containing line's indentation.
+  readonly initialColumn?: number;
+  readonly initialIndent?: string;
 }
 
 type Mode = "flat" | "break";
@@ -20,7 +24,15 @@ class Printer {
   private alignStack: number[] = [];
   private atLineStart = true;
 
-  constructor(private readonly options: PrintOptions) {}
+  private readonly initialColumn: number;
+  private readonly initialIndent: string;
+
+  constructor(private readonly options: PrintOptions) {
+    this.initialColumn = options.initialColumn ?? 0;
+    this.initialIndent = options.initialIndent ?? "";
+    this.column = this.initialColumn;
+    this.atLineStart = this.initialColumn === 0;
+  }
 
   print(doc: Doc): string {
     this.emit(doc, "break");
@@ -158,7 +170,7 @@ class Printer {
     const alignment = " ".repeat(
       this.alignStack.reduce((total, spaces) => total + spaces, 0),
     );
-    const indent = baseIndent + alignment;
+    const indent = this.initialIndent + baseIndent + alignment;
 
     if (indent.length === 0) {
       this.atLineStart = false;

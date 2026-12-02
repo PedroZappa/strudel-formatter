@@ -10,12 +10,13 @@ import type {
   Formatter,
   SourceRange,
 } from "./api/types";
-import { mergeConfigInputs, resolveConfig } from "./config/resolve";
+import { resolveConfig, resolveConfigLayers } from "./config/resolve";
 import type {
   PartialFormatConfig,
   ResolvedFormatConfig,
 } from "./config/schema";
 import { printDoc } from "./layout/printer";
+import { measureTextWidth } from "./layout/width";
 import { createCstView } from "./parser/cst-view";
 import { PARSER_VERSION, parseStrudel } from "./parser/strudel-parser";
 import { createBootstrapDispatch, formatNode } from "./rules/dispatch";
@@ -39,16 +40,17 @@ const RULE_DISPATCH = createBootstrapDispatch();
 
 export function createFormatter(options?: PartialFormatConfig): Formatter {
   const instanceConfig = resolveConfig(options);
+  const resolveForRequest = (requestOptions?: PartialFormatConfig) =>
+    requestOptions
+      ? resolveConfigLayers(options, requestOptions)
+      : instanceConfig;
 
   const format = (
     source: string,
     requestOptions?: PartialFormatConfig,
   ): FormatResult =>
     guard(() => {
-      const config = requestOptions
-        ? resolveConfig(mergeConfigInputs(instanceConfig, requestOptions))
-        : instanceConfig;
-      return formatDocument(source, config);
+      return formatDocument(source, resolveForRequest(requestOptions));
     });
 
   const formatRange = (
@@ -58,9 +60,7 @@ export function createFormatter(options?: PartialFormatConfig): Formatter {
   ): FormatResult =>
     guard(() => {
       assertStringSource(source);
-      const config = requestOptions
-        ? resolveConfig(mergeConfigInputs(instanceConfig, requestOptions))
-        : instanceConfig;
+      const config = resolveForRequest(requestOptions);
       assertValidSourceRange(range, source.length);
 
       if (range.startUtf16 === 0 && range.endUtf16 === source.length) {
@@ -129,29 +129,32 @@ export function createFormatter(options?: PartialFormatConfig): Formatter {
         diagnostics: sink,
       };
 
+      const nodeStart = region.node.span.startUtf16;
       const lineStart = document.lineStartUtf16(region.node.span.startPosition.row);
-      let baseColumn = 0;
+      let indentEnd = lineStart;
       while (
-        lineStart + baseColumn < document.utf16Length &&
-        (document.text[lineStart + baseColumn] === " " ||
-          document.text[lineStart + baseColumn] === "\t")
+        indentEnd < nodeStart &&
+        (document.text[indentEnd] === " " || document.text[indentEnd] === "\t")
       ) {
-        baseColumn += 1;
+        indentEnd += 1;
       }
+      const initialIndent = document.text.slice(lineStart, indentEnd);
+      const initialColumn = measureTextWidth(
+        document.text.slice(lineStart, nodeStart),
+        config.tabWidth,
+      );
       const lineEnding = renderLineEnding(config.endOfLine, document.dominantLineEnding());
       const renderedRegion = printDoc(formatNode(region.node, context, RULE_DISPATCH), {
         printWidth: config.printWidth,
         tabWidth: config.tabWidth,
         useTabs: config.useTabs,
         endOfLine: lineEnding,
+        initialColumn,
+        initialIndent,
       });
-      const indentedRegion = renderedRegion
-        .split(lineEnding)
-        .map((line, index) => (index === 0 ? line : " ".repeat(baseColumn) + line))
-        .join(lineEnding);
 
       const formatted =
-        source.slice(0, region.startUtf16) + indentedRegion + source.slice(region.endUtf16);
+        source.slice(0, region.startUtf16) + renderedRegion + source.slice(region.endUtf16);
 
       return makeResult(source, formatted, [...diagnostics, ...emittedDiagnostics], analysis);
     });

@@ -69,16 +69,22 @@ M0 and M1 may be worked in parallel, but M6 requires all of M1–M5 complete. M2
 
 - [x] Fix the ASI/semicolon defect. With `semi: false`, keep the separator `;` on the preceding statement's line when the next statement starts with a token that could continue it (`[`, `(`, backtick, `+`, `-`, `/`). A leading `;` before the next statement was rejected: the parser folds it into the previous node and breaks idempotency. `semi: true` remains the default-free alternative only by explicit decision.
 - [x] Add a regression fixture and unit test using the exact reproducer `const x=1;[1].forEach(f)`; assert the formatted output still parses as two statements and that `format(format(x)) === format(x)`.
-- [ ] Fix per-call profile resolution in `src/config/resolve.ts:9–46` so a request's `profile` preset is applied against the original request options before the already-resolved instance config is merged. Direct per-call options must keep taking precedence over the preset.
-- [ ] Add a regression test proving `createFormatter().format(src, { profile: "preserve" })` equals `createFormatter({ profile: "preserve" }).format(src)` for a broken-line chain (`a\n  .b()\n  .c()`), and that an explicit `chainStyle` still overrides the profile.
-- [ ] Fix or explicitly document the mid-line range layout limitation (`src/formatter.ts:132–151`); add a fixture where the selected node starts mid-line with surrounding indentation.
-- [ ] Scan for other separator-sensitive cases (template literals, comments, `return`, arrow bodies) and add fixtures if any change meaning.
+- [x] Fix per-call profile resolution in `src/config/resolve.ts:9–46` so a request's `profile` preset is applied against the original request options before the already-resolved instance config is merged. Direct per-call options must keep taking precedence over the preset.
+- [x] Add a regression test proving `createFormatter().format(src, { profile: "preserve" })` equals `createFormatter({ profile: "preserve" }).format(src)` for a broken-line chain (`a\n  .b()\n  .c()`), and that an explicit `chainStyle` still overrides the profile.
+- [x] Fix or explicitly document the mid-line range layout limitation (`src/formatter.ts:132–151`); add a fixture where the selected node starts mid-line with surrounding indentation. Implemented as column-aware printing rather than post-indenting rendered lines; covered by range unit tests because the fixture runner only exercises full-document `format`.
+- [x] Scan for other separator-sensitive cases (template literals, comments, `return`, arrow bodies) and add fixtures if any change meaning. Templates, comments, `return`, arrows, `if`, arrays, and objects were safe; the pinned parser has no `throw`/`yield` statement nodes, so those are preserved verbatim to avoid splitting the keyword from its operand.
 
 **Acceptance:** No semantic change at ASI boundaries; per-call profiles effective; all new regressions covered; existing 155 tests still pass.
 **Verification:** `npm test`, the two reproducer scripts from the baseline, `make ci`.
 **Files:** `src/rules/statements.ts`, `src/rules/program.ts`, `src/config/resolve.ts`, `src/formatter.ts`, `tests/unit/config/`, `tests/unit/range/`, `tests/fixtures/`.
 
 **Evidence (2026-12-02, ASI tasks):** Maintainer chose protective semicolons with `semi: false` retained (Open decision 1). `const x=1;[1].forEach(f)` now formats to `const x = 1;\n[1].forEach(f)`, re-parses as `variable_declaration` + `expression_statement`, and is idempotent; trailing comments, blank lines, initial hazardous statements, and the equivalent block case are also idempotent. Added `tests/unit/rules/semicolons.test.ts` and `tests/fixtures/whitespace-and-operators/asi-protective-semicolon/`. `make ci` exits 0 with 163 tests passing.
+
+**Evidence (2026-12-02, profile tasks):** Added `resolveConfigLayers` in `src/config/resolve.ts`; `createFormatter` resolves the instance layer then the request layer, applying each layer's profile preset before that layer's explicit options. `format(src, { profile: "preserve" })` now equals `createFormatter({ profile: "preserve" }).format(src)` for `a\n  .b()\n  .c()`; explicit per-call `chainStyle`, request profiles overriding instance options, and unrelated per-call options preserving instance-level choices were verified. Added four tests to `tests/unit/config/profiles.test.ts`; `make ci` exits 0 with 167 tests passing.
+
+**Evidence (2026-12-02, range layout):** Maintainer chose to fix rather than merely document the issue. `PrintOptions` gained `initialColumn`/`initialIndent`; the printer uses the node's visual column for group fitting and the containing line's exact whitespace prefix for continuation lines, replacing the post-render indentation in `src/formatter.ts`. With `printWidth: 80`, `const longName = note(...)...` now wraps in range mode as it does in full-document mode and is idempotent; an indented nested case keeps four-space continuation indents. Added two tests to `tests/unit/range/range-formatting.test.ts`; `make ci` exits 0 with 169 tests passing.
+
+**Evidence (2026-12-02, separator scan):** Probed template literals, comments, `return`, arrow bodies, `if`, `throw`, and `yield`. Templates, comments, `return`, arrows, and `if` were semantically safe. `throw new Error("x")` previously formatted to `throw\nnew Error("x")`, which JavaScript rejects with "Illegal newline after throw"; `throw [1].forEach(f)` became a subscript expression. `src/rules/statements.ts` now detects `throw`/`yield` statements the pinned parser exposes as identifier expressions, and `program.ts`/`blocks.ts` preserve them and their operands verbatim on the original line. Added seven tests in `tests/unit/rules/unparsed-keywords.test.ts` (including compile checks via `new Function`) and fixture `tests/fixtures/unsupported-syntax/throw-expression/`; `make ci` exits 0 with 177 tests passing. The parser gap should be carried into `docs/KNOWN_LIMITATIONS.md` in M5.
 
 ---
 
@@ -88,16 +94,18 @@ M0 and M1 may be worked in parallel, but M6 requires all of M1–M5 complete. M2
 
 **Decision gate:** Does this repository own an LSP server, or is the server external (`strudel-lsp-server`)? Record the answer as a new ADR in `docs/DECISIONS.md` before implementing either option.
 
-- [ ] Record the LSP ownership decision in `docs/DECISIONS.md` (new ADR) and update `docs/LSP_INTEGRATION.md` accordingly.
-- [ ] If the server is **external**: add a `tests/lsp/` suite that exercises bidirectional position conversion (`docs/DECISIONS.md:104` requires it), full-document edits, range-formatting requests, configuration propagation, UTF-16 positions (including emoji and CRLF), empty and invalid documents, stale versions, cancellation, and concurrent requests. Document precisely which responsibilities the external server owns and how they are verified.
-- [ ] If the server is **in-repo**: implement it outside `src/` with `textDocument/formatting` and `textDocument/rangeFormatting`, configuration precedence, current-version checks, cancellation, and capability advertisement limited to implemented features; add the same test suite. Keep all editor/protocol logic out of `src/`.
-- [ ] Correct Phase 5 `[x]` items in `docs/IMPLEMENTATION_PLAN.md` and the "already implemented" text in `docs/INTEGRATION_TASKS.md` so claims match the artifacts that exist here.
-- [ ] If any LSP behavior cannot be verified in this repository, mark the §22 LSP criterion unmet and carry that into M6; do not sign off on external evidence alone without a recorded link to it.
-- [ ] If a new `tests/lsp/` npm script is added, add the matching `Makefile` target before running `make check-commands`.
+- [x] Record the LSP ownership decision in `docs/DECISIONS.md` (new ADR) and update `docs/LSP_INTEGRATION.md` accordingly.
+- [x] If the server is **external**: add a `tests/lsp/` suite for the adapter-side items that can be verified here — bidirectional position conversion, full-document edits, range-to-`SourceRange` mapping, configuration propagation, UTF-16 positions (emoji and CRLF), and empty/invalid documents. Document that stale versions, cancellation, concurrent requests, and protocol handlers belong to the external server.
+- [x] If the server is **in-repo**: not applicable — maintainer chose the external [`strudel-lsp-server`](https://github.com/PedroZappa/strudel-lsp-server).
+- [x] Correct Phase 5 `[x]` items in `docs/IMPLEMENTATION_PLAN.md` and the "already implemented" text in `docs/INTEGRATION_TASKS.md` so claims match the artifacts that exist here.
+- [x] If any LSP behavior cannot be verified in this repository, mark the §22 LSP criterion unmet and carry that into M6; do not sign off on external evidence alone without a recorded link to it.
+- [x] If a new `tests/lsp/` npm script is added, add the matching `Makefile` target before running `make check-commands`. Not applicable: no new script; `tests/lsp/` runs under the existing `npm test` target.
 
 **Acceptance:** LSP criterion marked met with linked evidence, or explicitly blocked; `src/` has no LSP imports; core suite still runs without launching a server.
 **Verification:** `npm test`, the LSP suite command, and a search for LSP imports under `src/`.
 **Files:** `lsp/`, `tests/lsp/` (new), `docs/DECISIONS.md`, `docs/LSP_INTEGRATION.md`, `docs/IMPLEMENTATION_PLAN.md`, `docs/INTEGRATION_TASKS.md`, `package.json` and `Makefile` if a test script is added.
+
+**Evidence (2026-12-02):** Maintainer chose the external server at <https://github.com/PedroZappa/strudel-lsp-server>. ADR-014 and `docs/LSP_INTEGRATION.md` record the split ownership; `docs/IMPLEMENTATION_PLAN.md` Phase 5, `docs/INTEGRATION_TASKS.md`, and `docs/README.md` now distinguish adapter artifacts here from protocol behavior in the external server. `lsp/format-adapter.ts` gained `positionToOffset` and `rangeToSourceRange`; `tests/lsp/format-adapter.test.ts` adds 5 tests (round-trip offsets with emoji/CRLF, range mapping, full-document edits on empty/invalid input, config propagation). `make ci` exits 0 with 182 tests passing. The external server's public README states formatting through `1.1.0` is indentation-only, so §22 LSP integration is recorded as pending external adoption and carried into M6; no external evidence link has been supplied yet.
 
 ---
 
@@ -107,15 +115,17 @@ M0 and M1 may be worked in parallel, but M6 requires all of M1–M5 complete. M2
 
 **Decision gate:** Publish to npm, or consume internally? Record the choice. Publishing requires removing `private`, assigning a real version, and confirming AGPL-3.0-only obligations; internal consumption requires a stable documented import path instead.
 
-- [ ] Decide publication vs internal consumption and record it in `docs/DECISIONS.md`.
-- [ ] Set a real version in `package.json` and `package-lock.json` (suggest `0.1.0` for a first release) and add `main`, `types`, and `exports` pointing at the built entry point. Add `files`, `engines`, `repository`, and `license` metadata if publishing.
-- [ ] Add a root `README.md` with installation, a minimal `createFormatter().format(...)` example, the pinned parser/Node compatibility, and links to `docs/`. Make sure `docs/API.md:133`'s import example actually resolves.
-- [ ] Verify the build output is consumable: declarations are emitted (`declaration: true` already set), only the public API in `src/index.ts` is exported, and `npm pack --dry-run` contains the intended files with no build/test artifacts.
-- [ ] Run a smoke test from a clean consumer directory that imports the built package and formats a representative Strudel snippet. Obtain approval before any dependency install this requires.
+- [x] Decide publication vs internal consumption and record it in `docs/DECISIONS.md`.
+- [x] Set a real version in `package.json` and `package-lock.json` (suggest `0.1.0` for a first release) and add `main`, `types`, and `exports` pointing at the built entry point. Add `files`, `engines`, `repository`, and `license` metadata if publishing.
+- [x] Add a root `README.md` with installation, a minimal `createFormatter().format(...)` example, the pinned parser/Node compatibility, and links to `docs/`. Make sure `docs/API.md:133`'s import example actually resolves.
+- [x] Verify the build output is consumable: declarations are emitted (`declaration: true` already set), only the public API in `src/index.ts` is exported, and `npm pack --dry-run` contains the intended files with no build/test artifacts.
+- [x] Run a smoke test from a clean consumer directory that imports the built package and formats a representative Strudel snippet. Obtain approval before any dependency install this requires.
 
 **Acceptance:** Package has a version and entry point; `npm pack --dry-run` is clean; a fresh consumer can import the public API; license/version metadata correct.
 **Verification:** `npm run build`, `npm pack --dry-run`, consumer smoke test.
 **Files:** `package.json`, `package-lock.json`, `README.md` (new), `tsconfig.json` if exports change, `docs/DECISIONS.md`, `docs/API.md`.
+
+**Evidence (2026-12-02):** Maintainer chose npm publication; ADR-015 records the decision and leaves the actual `npm publish` as a separate, approval-gated action. Version `0.1.0` set in `package.json` and `package-lock.json`; `private` removed; `main`/`types`/`exports` added for the root API and the `./lsp` subpath; `files` allowlist contains only `.build/package.json`, `.build/src/`, `.build/lsp/`, `LICENSE`, and `README.md`; `prepack` builds before packing (with matching Make target). A root `README.md` was added. `npm pack --dry-run` produced 133 files with no tests/benchmarks/source; a tarball extracted into a clean temp directory resolved both entry points with `NODE_PATH` pointing at the existing dependencies (no new install), formatted `const x = [1,2,3]`, and reported `formatterVersion: 0.1.0`. `.build/package.json` is included because compiled `formatter.js` reads `../package.json` at runtime. `make ci` exits 0 with 182 tests passing.
 
 ---
 
@@ -181,7 +191,7 @@ M0 and M1 may be worked in parallel, but M6 requires all of M1–M5 complete. M2
 | Handles incomplete code | Recovery fixtures + error-policy tests |
 | Determinism | Property + repeated-run tests |
 | Idempotency | Every fixture + property tests |
-| Standard LSP integration | M2 decision + LSP suite / external verification link |
+| Standard LSP integration | Pending: ADR-014 + `tests/lsp/` adapter evidence + external adoption/verification link required at M6 |
 | Percentile-based benchmarks | `benchmarks/results/phase6-performance.json` + M4 updates |
 | Unit, integration, property and fuzz tests | `npm test` result + M5 updates |
 | No known critical corruption or crash defects | Fuzz results + regression inventory |
@@ -202,4 +212,4 @@ M0 and M1 may be worked in parallel, but M6 requires all of M1–M5 complete. M2
 2. **LSP ownership** — in-repo server or external `strudel-lsp-server`? (M2)
 3. **Distribution** — publish to npm or consume internally? (M3)
 4. **Performance** — optimize to budget or accept documented waivers? (M4)
-5. **CI platform** — GitHub Actions is assumed; confirm or substitute. (M0)
+5. **CI platform (resolved 2026-12-02)** — GitHub Actions; `.github/workflows/ci.yml` added in M0.

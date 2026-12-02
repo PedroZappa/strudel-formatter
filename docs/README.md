@@ -1,6 +1,6 @@
 # Strudel Formatter Documentation
 
-**Status:** Phase 7 complete. The formatter implements core formatting, Strudel-specific chain/composition handling, advanced range/error handling, LSP integration, performance/reliability validation, and release readiness tasks tracked in [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).
+**Status:** Formatter work is complete; LSP integration is split with the external `strudel-lsp-server` and remains pending external adoption ([ADR-014](DECISIONS.md#adr-014--lsp-server-ownership-and-formatter-boundary)). The formatter implements core formatting, Strudel-specific chain/composition handling, advanced range/error handling, performance/reliability validation, and release-readiness documentation tracked in [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) and [`ROADMAP.md`](ROADMAP.md).
 
 **Authoritative requirements:** [`SPEC.md`](../SPEC.md). If this documentation and `SPEC.md` disagree, `SPEC.md` wins until the specification is explicitly amended.
 
@@ -8,10 +8,10 @@
 
 - The repository contains `SPEC.md`, `LICENSE`, this documentation set, pinned parser and toolchain dependencies, benchmarks, fixtures, and LSP integration code.
 - `src/` contains the full formatter pipeline: source handling, parser adapter, config, layout engine, rules, range formatting, error recovery, profiles, ignore directives, and Strudel-specific chain/composition handling.
-- `lsp/` contains the LSP adapter outside the formatter core.
-- `tests/` contains unit, fixture, property, fuzz, and LSP-related tests; formatter tests run without launching LSP.
-- `npm run next` (`make next`) reports that no unchecked tasks remain in [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).
-- Phase 0 through Phase 7 are complete according to the implementation plan.
+- `lsp/` contains dependency-free conversion/edit helpers outside the formatter core; the LSP server lives in the external [`strudel-lsp-server`](https://github.com/PedroZappa/strudel-lsp-server) repository.
+- `tests/` contains unit, fixture, property, fuzz, and LSP adapter tests; formatter tests run without launching LSP.
+- `npm run next` (`make next`) reports the first unchecked Phase 5 item in [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md); roadmap progress is tracked with `npm run next -- docs/ROADMAP.md`.
+- Phases 0–4 and 6–7 are complete; Phase 5 protocol behavior belongs to the external server and is pending adoption of this formatter.
 
 ## Core implementation decisions
 

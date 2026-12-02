@@ -178,3 +178,33 @@ This document records the decisions that must be enforced before implementation.
 - Ignore directives are recognized only as whole-line comments with exact directive text after optional leading whitespace.
 - A malformed or unmatched directive is never silently treated as an ordinary comment; it produces a diagnostic and preserves source.
 - Implementation is deferred to the Phase 4 ignore-directive milestone; no formatter behavior changes in this decision.
+
+## ADR-014 — LSP server ownership and formatter boundary
+
+**Status:** Decided 2026-12-02 (maintainer decision; roadmap M2).
+
+**Decision:** The LSP server is owned by the external [`strudel-lsp-server`](https://github.com/PedroZappa/strudel-lsp-server) repository. This repository is a formatter library: it owns the public `Formatter` API and the small conversion helpers in `lsp/format-adapter.ts`, including bidirectional UTF-16 position/offset conversion and whole-document edit construction. All protocol concerns — transport, capability advertisement, document versions, cancellation, concurrent requests, and configuration precedence — belong to the external server.
+
+**Why:** The formatter must stay independent of LSP libraries and editor hosts (ADR-005). The external server already provides stdio LSP transport and advertises whole-document and range formatting; keeping protocol logic there avoids a second server and duplicated capabilities.
+
+**Consequences:**
+
+- `src/` must never import an LSP protocol library; `lsp/` contains only pure conversion/edit helpers and is covered by tests that do not start a server.
+- The integration contract is documented in [`LSP_INTEGRATION.md`](LSP_INTEGRATION.md); the external server's published formatting is indentation-only through version `1.1.0`, so adopting this formatter is still external integration work.
+- Until that external work is verified, `SPEC.md` §22 "Standard formatting integration" is recorded as pending, not met, and the sign-off in M6 must link to external verification evidence.
+- Phase 5 items in `IMPLEMENTATION_PLAN.md` that describe protocol behavior are corrected to unchecked; they are not claims about this repository.
+
+## ADR-015 — npm distribution
+
+**Status:** Decided 2026-12-02 (maintainer decision; roadmap M3).
+
+**Decision:** Distribute the formatter as a versioned npm package under AGPL-3.0-only, starting at `0.1.0`. The package exposes the public formatter API at the root and the dependency-free LSP conversion helpers at the `./lsp` subpath. Both point at compiled output produced by `prepack`; source, tests, benchmarks, and build metadata are excluded from the published tarball.
+
+**Why:** `strudel-lsp-server` consumes this formatter as a library, and `docs/API.md`'s documented `import { createFormatter } from "strudel-formatter"` currently cannot resolve. A stable entry point and version make integration reproducible without coupling the server to this repository's internal paths.
+
+**Consequences:**
+
+- `npm publish` itself remains a maintainer action and requires explicit approval; this decision only prepares distribution metadata and evidence.
+- `prepack` builds the package on every `npm pack`/`npm publish`, so the tarball cannot miss compiled files.
+- `engines` and pinned parser versions are published metadata; the AGPL-3.0-only license applies to the formatter and its pinned `tree-sitter-strudel@2.0.3` dependency.
+- A consumer smoke test validates the packed artifact and both entry points without installing new dependencies.

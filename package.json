@@ -1,14 +1,46 @@
 {
   "name": "strudel-formatter",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "Independent, syntax-aware formatter for Strudel source code",
   "type": "commonjs",
   "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PedroZappa/strudel-formatter.git"
+  },
+  "keywords": [
+    "strudel",
+    "formatter",
+    "lsp",
+    "tree-sitter"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "main": "./.build/src/index.js",
+  "types": "./.build/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./.build/src/index.d.ts",
+      "require": "./.build/src/index.js"
+    },
+    "./lsp": {
+      "types": "./.build/lsp/format-adapter.d.ts",
+      "require": "./.build/lsp/format-adapter.js"
+    }
+  },
+  "files": [
+    ".build/package.json",
+    ".build/src/",
+    ".build/lsp/",
+    "LICENSE",
+    "README.md"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "npm run build && node --test .build/tests",
+    "prepack": "npm run build",
     "next": "node scripts/next-todo.js",
     "phase0:probe": "node spikes/phase0-parser-probe.js",
     "phase0:bench": "node benchmarks/phase0-parse-baseline.js",

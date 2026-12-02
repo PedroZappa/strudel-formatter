@@ -1,4 +1,5 @@
-import { concat, text } from "../layout/builders";
+import { concat, text, verbatim } from "../layout/builders";
+import type { Doc } from "../layout/doc";
 import type { CstNode } from "../parser/cst-types";
 import { formatNode } from "./dispatch";
 import type { FormatRule, RuleContext } from "./types";
@@ -33,6 +34,38 @@ export function preservesSemicolonVerbatim(node: CstNode): boolean {
     node.children().some((child) => child.kind === "comment") &&
     node.text.trimEnd().endsWith(";")
   );
+}
+
+// The pinned parser has no throw/yield statement nodes: it exposes `throw` or
+// `yield` as identifier expressions, sometimes split from their operand.
+// Those statements must be preserved rather than reformatted.
+const UNPARSED_KEYWORDS: ReadonlySet<string> = new Set(["throw", "yield"]);
+
+function startsWithKeyword(text: string, keyword: string): boolean {
+  if (!text.startsWith(keyword)) return false;
+  const next = text[keyword.length];
+  return next === undefined || !/[A-Za-z0-9_$]/.test(next);
+}
+
+export function containsUnparsedKeyword(node: CstNode): boolean {
+  const text = node.text.trimStart();
+  for (const keyword of UNPARSED_KEYWORDS) {
+    if (startsWithKeyword(text, keyword)) return true;
+  }
+  return false;
+}
+
+export function isBareUnparsedKeyword(node: CstNode): boolean {
+  return (
+    node.kind === "expression_statement" &&
+    UNPARSED_KEYWORDS.has(node.text.trim())
+  );
+}
+
+export function formatStatement(node: CstNode, context: RuleContext): Doc {
+  return containsUnparsedKeyword(node)
+    ? verbatim(node.text)
+    : formatNode(node, context);
 }
 
 function statementSemicolon(nodeKind: string, context: RuleContext): string {

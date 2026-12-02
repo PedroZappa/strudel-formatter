@@ -46,6 +46,7 @@ Fixture categories:
 - templates and tagged templates;
 - imports and exports;
 - incomplete and invalid source;
+- unsupported syntax preserved verbatim;
 - real-world Strudel compositions.
 
 ## Fixture runner algorithm

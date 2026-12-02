@@ -55,3 +55,57 @@ test("whole-document ranges use full-document formatting", () => {
 
   assert.equal(result.formatted, formatter.format(source).formatted);
 });
+
+test("range formatting accounts for the node's column when wrapping", () => {
+  const source =
+    "const longName = note(\"c3\").gain(0.7).sound(\"sawtooth\").lpf(1200).room(0.3).delay(0.25)";
+  const formatter = createFormatter({ printWidth: 80 });
+  const start = source.indexOf("note");
+  const result = formatter.formatRange(source, {
+    startUtf16: start,
+    endUtf16: source.length,
+  });
+
+  assert.equal(
+    result.formatted,
+    [
+      "const longName = note(\"c3\")",
+      "  .gain(0.7)",
+      "  .sound(\"sawtooth\")",
+      "  .lpf(1200)",
+      "  .room(0.3)",
+      "  .delay(0.25)",
+    ].join("\n"),
+  );
+  assert.equal(result.changed, true);
+
+  const again = formatter.formatRange(result.formatted, {
+    startUtf16: result.formatted.indexOf("note"),
+    endUtf16: result.formatted.length,
+  });
+  assert.equal(again.formatted, result.formatted);
+});
+
+test("range formatting keeps the containing line's indentation on continuations", () => {
+  const source =
+    "const x = {\n  a: note(\"c3\").gain(0.7).sound(\"sawtooth\").lpf(1200)\n}";
+  const formatter = createFormatter({ printWidth: 40 });
+  const start = source.indexOf("note");
+  const end = source.indexOf("\n}", start);
+  const result = formatter.formatRange(source, {
+    startUtf16: start,
+    endUtf16: end,
+  });
+
+  assert.equal(
+    result.formatted,
+    [
+      "const x = {",
+      "  a: note(\"c3\")",
+      "    .gain(0.7)",
+      "    .sound(\"sawtooth\")",
+      "    .lpf(1200)",
+      "}",
+    ].join("\n"),
+  );
+});

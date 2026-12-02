@@ -43,7 +43,7 @@ D = $(shell tput sgr0 2>/dev/null)
 _SUCCESS = [$(GRN)SUCCESS$(D)]
 _INFO    = [$(BLU)INFO$(D)]
 
-.PHONY: all build typecheck test test-filtered next phase0-probe phase0-bench phase1-bench phase2-bench phase6-bench benchmarks check-commands verify ci install-dev clean docs docs-open help
+.PHONY: all build prepack typecheck test test-filtered next phase0-probe phase0-bench phase1-bench phase2-bench phase6-bench benchmarks check-commands verify ci install-dev clean docs docs-open help
 
 #==============================================================================#
 #                                  RULES                                       #
@@ -57,6 +57,9 @@ build:	## Compile TypeScript sources into .build/
 	@echo "$(YEL)Building TypeScript sources...$(D)"
 	@$(NPM) run build
 	@echo "$(YEL)* $(_SUCCESS) Build completed$(D)"
+
+prepack:	## Build distributable files before npm pack/publish
+	@$(NPM) run prepack
 
 typecheck:	## Type-check sources without emitting output
 	@echo "$(YEL)Type-checking sources...$(D)"
