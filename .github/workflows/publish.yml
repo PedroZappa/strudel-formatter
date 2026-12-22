@@ -4,11 +4,13 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
 
-# OIDC trusted publishing: no long-lived NPM_TOKEN is stored in GitHub secrets.
+# OIDC trusted publishing: no long-lived NPM_TOKEN is used.
 # Configure the matching trusted publisher on npmjs.com for
-# PedroZappa/strudel-formatter with workflow filename `publish.yml` and
-# direct `npm publish` allowed. Provenance is generated automatically.
+# PedroZappa/strudel-formatter with workflow filename `publish.yml`, no
+# environment, and direct `npm publish` allowed. Provenance is generated
+# automatically.
 permissions:
   id-token: write
   contents: read
@@ -17,12 +19,14 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 26.14.0
           registry-url: https://registry.npmjs.org
+          token: ''
       - name: Verify tag matches package version
+        if: startsWith(github.ref, 'refs/tags/v')
         run: |
           node -e '
             const version = require("./package.json").version;
@@ -34,4 +38,7 @@ jobs:
           '
       - run: npm ci
       - run: make verify
-      - run: npm publish --access public
+      - name: Publish to npm with OIDC
+        env:
+          NODE_AUTH_TOKEN: ''
+        run: npm publish --access public --loglevel=verbose
