@@ -1,9 +1,11 @@
 # Makefile — strudel-formatter
 #
 # Convenience wrapper around the pinned TypeScript toolchain, Node.js tests,
-# probes and benchmarks. package.json scripts are the authoritative command
-# list; each script must have a matching Make target with ':' replaced by '-'
-# (enforced by `make check-commands`). Build output is disposable.
+# probes and benchmarks. The Makefile groups and delegates; it never duplicates
+# validation logic. Authoritative sources: SPEC.md, docs/ROADMAP.md, and
+# package.json scripts (the command list; each script must have a matching Make
+# target with ':' replaced by '-', enforced by `make check-commands`).
+# Build output is disposable.
 #
 # Read-only inspection of this file needs no approval; changing it does.
 
@@ -52,7 +54,40 @@ _INFO    = [$(BLU)INFO$(D)]
 #                                  RULES                                       #
 #==============================================================================#
 
-##@ Development Rules 🛠
+##@ Help
+
+help:	## Display this help page
+	@awk 'BEGIN {FS = ":.*##"; \
+			printf "\n=> Usage:\n\tmake $(GRN)<target>$(D)\n"} \
+		/^[a-zA-Z_0-9-]+:.*?##/ { \
+			printf "\t$(GRN)%-18s$(D) %s\n", $$1, $$2 } \
+		/^##@/ { \
+			printf "\n=> %s\n", substr($$0, 5) } ' Makefile
+
+##@ Testing
+
+test:	## Run unit tests (npm test builds first)
+	@echo "$(YEL)Running unit tests...$(D)"
+	@$(NPM) test
+	@echo "$(YEL)* $(_SUCCESS) Unit tests completed$(D)"
+
+test-filtered: build	## Run tests matching FILTER=regex
+	@echo "$(YEL)Running tests matching '$(FILTER)'...$(D)"
+	@$(NODE) --test $(if $(FILTER),--test-name-pattern "$(FILTER)",) $(BUILD_DIR)/$(TEST_DIR)
+	@echo "$(YEL)* $(_SUCCESS) Filtered tests completed$(D)"
+
+##@ Verification
+
+check-commands:	## Verify every package.json script has a matching Make target
+	@echo "$(YEL)Checking command coverage...$(D)"
+	@$(NODE) scripts/check-commands.js
+	@echo "$(YEL)* $(_SUCCESS) Command coverage complete$(D)"
+
+verify: typecheck test check-commands	## Run the local gate (types, tests, command coverage)
+
+ci: verify	## Run the complete local CI gate
+
+##@ Runtime & tooling
 
 all: build	## Build project sources (default)
 
@@ -69,20 +104,13 @@ typecheck:	## Type-check sources without emitting output
 	@$(NPM) run typecheck
 	@echo "$(YEL)* $(_SUCCESS) Type check completed$(D)"
 
-test:	## Run unit tests (npm test builds first)
-	@echo "$(YEL)Running unit tests...$(D)"
-	@$(NPM) test
-	@echo "$(YEL)* $(_SUCCESS) Unit tests completed$(D)"
-
-test-filtered: build	## Run tests matching FILTER=regex
-	@echo "$(YEL)Running tests matching '$(FILTER)'...$(D)"
-	@$(NODE) --test $(if $(FILTER),--test-name-pattern "$(FILTER)",) $(BUILD_DIR)/$(TEST_DIR)
-	@echo "$(YEL)* $(_SUCCESS) Filtered tests completed$(D)"
-
 next:	## Print the next unchecked task from docs/IMPLEMENTATION_PLAN.md
 	@$(NODE) scripts/next-todo.js
 
-##@ Benchmarking Rules 📊
+install-dev:	## Install pinned dependencies from package-lock.json
+	@echo "$(YEL)Installing pinned dependencies...$(D)"
+	@$(NPM) ci
+	@echo "$(YEL)* $(_SUCCESS) Dependencies installed$(D)"
 
 phase0-probe:	## Run the Phase 0 parser probe (writes spikes/phase0-output)
 	@echo "$(YEL)Running Phase 0 parser probe...$(D)"
@@ -114,31 +142,7 @@ benchmarks: phase0-bench phase1-bench	## Run all benchmark suites (updates commi
 bench-compare:	## Fail if candidate P95/P99 regresses beyond BENCH_THRESHOLD%
 	@$(NODE) benchmarks/compare-performance.js $(BENCH_BASE) $(BENCH_CANDIDATE) $(BENCH_THRESHOLD)
 
-##@ Verification Rules ✅
-
-check-commands:	## Verify every package.json script has a matching Make target
-	@echo "$(YEL)Checking command coverage...$(D)"
-	@$(NODE) scripts/check-commands.js
-	@echo "$(YEL)* $(_SUCCESS) Command coverage complete$(D)"
-
-verify: typecheck test check-commands	## Run the local gate (types, tests, command coverage)
-
-ci: verify	## Run the complete local CI gate
-
-##@ Utility Rules 🛠
-
-install-dev:	## Install pinned dependencies from package-lock.json
-	@echo "$(YEL)Installing pinned dependencies...$(D)"
-	@$(NPM) ci
-	@echo "$(YEL)* $(_SUCCESS) Dependencies installed$(D)"
-
-clean:	## Remove build output and TypeScript metadata
-	@echo "$(YEL)Removing build output...$(D)"
-	$(RM) -r $(BUILD_DIR)/
-	$(RM) *.tsbuildinfo
-	@echo "$(YEL)* $(_SUCCESS) Build output removed$(D)"
-
-##@ Documentation 📚
+##@ Documentation
 
 docs:	## List the project documentation in docs/
 	@echo "$(YEL)Documentation in $(DOCS_DIR):$(D)"
@@ -148,12 +152,10 @@ docs-open:	## Open the documentation index in a browser (BROWSER overrides the v
 	@$(BROWSER) "$(DOCS_DIR)/README.md"
 	@echo "$(YEL)* $(_SUCCESS) Documentation viewer launched$(D)"
 
-##@ Help 󰛵
+##@ Cleanup
 
-help:	## Display this help page
-	@awk 'BEGIN {FS = ":.*##"; \
-			printf "\n=> Usage:\n\tmake $(GRN)<target>$(D)\n"} \
-		/^[a-zA-Z_0-9-]+:.*?##/ { \
-			printf "\t$(GRN)%-18s$(D) %s\n", $$1, $$2 } \
-		/^##@/ { \
-			printf "\n=> %s\n", substr($$0, 5) } ' Makefile
+clean:	## Remove build output and TypeScript metadata
+	@echo "$(YEL)Removing build output...$(D)"
+	$(RM) -r $(BUILD_DIR)/
+	$(RM) *.tsbuildinfo
+	@echo "$(YEL)* $(_SUCCESS) Build output removed$(D)"

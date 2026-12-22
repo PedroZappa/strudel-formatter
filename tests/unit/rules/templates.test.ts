@@ -29,3 +29,25 @@ test("incomplete template substitutions are preserved", () => {
   const formatted = createFormatter().format(source).formatted;
   assert.equal(formatted, source);
 });
+
+test("mini-notation errors inside template literal content are not syntax errors", () => {
+  const source = 'const x = `note("<c3 e3 g3>")`;';
+  const result = createFormatter({ errorPolicy: "strict" }).format(source);
+  assert.equal(result.formatted, 'const x = `note("<c3 e3 g3>")`');
+  assert.equal(result.metadata.parserErrors, 0);
+  assert.equal(result.metadata.partial, false);
+  assert.equal(
+    result.diagnostics.some((diagnostic) => diagnostic.code === "SYNTAX_ERROR"),
+    false,
+  );
+  assert.equal(createFormatter().format(result.formatted).formatted, result.formatted);
+});
+
+test("syntax errors inside template substitutions are still reported", () => {
+  const source = "const x = `a ${1 +}`;";
+  const result = createFormatter({ errorPolicy: "strict" }).format(source);
+  assert.equal(result.formatted, source);
+  assert.equal(result.metadata.partial, true);
+  assert.ok(result.metadata.parserErrors > 0);
+  assert.ok(result.diagnostics.some((diagnostic) => diagnostic.code === "MISSING_SYNTAX"));
+});

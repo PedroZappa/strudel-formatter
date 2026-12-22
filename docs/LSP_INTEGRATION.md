@@ -28,22 +28,22 @@ For whole-document requests, the server calls `createFormatter().format(source, 
 
 ## Current verification status
 
-The published `strudel-lsp-server` `1.1.0` advertises whole-document and range formatting, but its formatting replaces expressions conservatively with indentation-only edits; it does not yet call this formatter. Therefore `SPEC.md` §22 "Standard formatting integration" is **pending external adoption**, not met by this repository alone. M6 sign-off requires a recorded link to external integration evidence before that criterion can be marked complete.
+`SPEC.md` §22 "Standard formatting integration" is **met**. Published `strudel-lsp-server` `1.2.0` adopted exact registry `strudel-formatter@0.1.0` for whole-document and range formatting, replacing its earlier indentation-only edits; `1.7.0` is the latest published release and pins `strudel-formatter@0.1.0` with `tree-sitter-strudel@2.2.1`. Upstream evidence: [`FORMATTING.md`](https://github.com/PedroZappa/strudel-lsp-server/blob/main/docs/FORMATTING.md), [`LSP_FEATURES.md`](https://github.com/PedroZappa/strudel-lsp-server/blob/main/docs/LSP_FEATURES.md#formatting-policy), [`LSP_PROTOCOL.md`](https://github.com/PedroZappa/strudel-lsp-server/blob/main/docs/LSP_PROTOCOL.md), [`CHANGELOG.md`](https://github.com/PedroZappa/strudel-lsp-server/blob/main/CHANGELOG.md), and `test/features/formatting.test.ts` in that repository.
 
-Adapter-level evidence in this repository: `npm test` (tests under `tests/lsp/`) and the conversion helpers above. Protocol-level evidence must be recorded in the external repository.
+Adapter-level evidence in this repository: `npm test` (tests under `tests/lsp/`) and the conversion helpers above. Protocol-level evidence lives in the external repository and is linked in the [`ROADMAP.md`](ROADMAP.md#acceptance-matrix-specmd-22) acceptance matrix.
 
-## Adoption handoff for `strudel-lsp-server`
+## Upgrade handoff for `strudel-lsp-server`
 
-The formatter repository cannot close the §22 LSP row by itself. The external server must adopt the formatter, then link back to a passing protocol test run or released version.
+The server's existing integration already follows the contract below with `0.1.0`. Upgrading it to `0.2.0` is a separate external release step:
 
-1. Add `strudel-formatter` at version `0.1.0` as an exact dependency. The package is prepared but not yet published to npm; until it is, use a local file dependency (for example `file:../strudel-formatter`) from a checkout that has been built. The publish itself needs maintainer approval in this repository.
+1. Change the exact dependency from `strudel-formatter@0.1.0` to `0.2.0` once `0.2.0` is published. The parser pin (`tree-sitter-strudel@2.2.1`) and license (`AGPL-3.0-or-later`) already match.
 2. In `textDocument/formatting`, call `createFormatter(options).format(document.getText(), options)` and return `fullDocumentEdit(source, result)` from `strudel-formatter/lsp`.
-3. In `textDocument/rangeFormatting`, convert the LSP range with `rangeToSourceRange(source, params.range)`, call `formatter.formatRange(source, range, options)`, and return a valid `LspTextEdit`. A whole-document edit built with `fullDocumentEdit` is acceptable initially; narrow it to the safe region only with a verified diff.
+3. In `textDocument/rangeFormatting`, convert the LSP range with `rangeToSourceRange(source, params.range)`, call `formatter.formatRange(source, range, options)`, and return a valid `LspTextEdit`. A whole-document edit built with `fullDocumentEdit` is acceptable; narrow it to the safe region only with a verified diff.
 4. Use the exported helpers for all conversion: `offsetToPosition`, `positionToOffset`, `rangeToSourceRange`. Do not reimplement UTF-16 conversion in the server.
 5. Map LSP client formatting options (`tabSize`, `insertSpaces`) to `tabWidth` and `useTabs`; keep other formatter options at documented defaults unless settings are added deliberately.
 6. Advertise `documentFormattingProvider` and `documentRangeFormattingProvider` only when the formatter is available. Document version checks, cancellation, and concurrent requests remain server responsibilities.
 7. Catch `FormatterConfigError`, `FormatterParserError`, and `FormatterInternalError`; return no edits and log rather than crashing the server. Formatter diagnostics are informational and must not replace the server's own diagnostics.
-8. Add protocol tests in the external repository for whole-document formatting, range formatting, configuration propagation, Unicode positions (including emoji and CRLF), empty and invalid documents, stale versions, cancellation, concurrent requests, and document synchronization.
-9. Record the adoption commit/release and passing test run in this repository's M6 acceptance matrix before marking §22 LSP integration complete.
+8. Re-run the external protocol tests (whole-document and range formatting, configuration propagation, Unicode positions including emoji and CRLF, empty and invalid documents, stale versions, cancellation, concurrent requests, and document synchronization) against `0.2.0`.
+9. Record the resulting server release and passing test run in this repository's M6 acceptance matrix.
 
 Do not add LSP libraries or editor-specific code to the formatter's `src/`; do not duplicate the parser or formatting rules in the server.

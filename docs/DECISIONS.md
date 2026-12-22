@@ -73,21 +73,21 @@ This document records the decisions that must be enforced before implementation.
 - Default metadata is empty; all rules work with it.
 - Any semantic-dependent rule needs a syntax-only fallback and a dedicated test proving it is additive, not required.
 
-## ADR-007 — Pin the PedroZappa parser and accept AGPL-3.0-only
+## ADR-007 — Pin the PedroZappa parser and accept AGPL-3.0-or-later
 
-**Status:** Decided 2026-11-30.
+**Status:** Decided 2026-11-30; pin updated 2026-12-22.
 
-**Decision:** Pin `tree-sitter-strudel@2.0.3` from `PedroZappa/tree-sitter-strdl`, with `tree-sitter@0.25.1`. Accept the parser's `AGPL-3.0-only` license for this project.
+**Decision:** Pin `tree-sitter-strudel@2.2.1` from `PedroZappa/tree-sitter-strdl`, with `tree-sitter@0.25.1`. Accept the parser's `AGPL-3.0-or-later` license for this project.
 
-**Why:** The user chose the latest PedroZappa parser over the MIT-only constraint after the license conflict was identified. Version `2.0.3` matches the latest GitHub release and current grammar documentation, including the `call_expression`/`member_expression` CST and ABI 15.
+**Why:** The user chose the latest PedroZappa parser over the MIT-only constraint after the license conflict was identified. The original pin was `2.0.3`; on 2026-12-22 the pin was updated to the latest release `2.2.1`, which adds structural mini-notation parsing inside strings and templates (2.1.0), expands Euclidean forms (2.2.0), and aligns its own license to `AGPL-3.0-or-later` (2.2.0). ABI 15 and the `tree-sitter@0.25.1` runtime peer range remain compatible.
 
 **Consequences:**
 
 - Exact versions are pinned; no caret ranges for parser or runtime.
 - License and attribution obligations are recorded in package metadata and [`PARSER_RESEARCH.md`](PARSER_RESEARCH.md).
 - The formatter must not copy generated parser artifacts into this repository.
-- The CST contract was verified locally with `npm run phase0:probe`; generated artifacts are in `spikes/phase0-output/`.
-- A parser-only performance baseline exists at `benchmarks/results/phase0-parse-baseline.json`; formatter latency must still be measured after Phase 1.
+- The Phase 0 CST contract was verified locally with `npm run phase0:probe` for `2.0.3`; generated artifacts are in `spikes/phase0-output/`. Parser `2.1.0` changed the literal CST (`pattern: (mini_pattern)`), so `src/parser/cst-view.ts` and `src/syntax/error-regions.ts` suppress `ERROR`/`MISSING` nodes confined to `mini_*` literal subtrees (ADR-003).
+- A parser-only performance baseline exists at `benchmarks/results/phase0-parse-baseline.json`; stored performance measurements and waivers from `2.0.3` must be re-measured and re-approved for the `2.2.1` pin.
 
 ## ADR-008 — Use UTF-16 code units as canonical offsets
 
@@ -190,21 +190,22 @@ This document records the decisions that must be enforced before implementation.
 **Consequences:**
 
 - `src/` must never import an LSP protocol library; `lsp/` contains only pure conversion/edit helpers and is covered by tests that do not start a server.
-- The integration contract is documented in [`LSP_INTEGRATION.md`](LSP_INTEGRATION.md); the external server's published formatting is indentation-only through version `1.1.0`, so adopting this formatter is still external integration work.
-- Until that external work is verified, `SPEC.md` §22 "Standard formatting integration" is recorded as pending, not met, and the sign-off in M6 must link to external verification evidence.
+- The integration contract is documented in [`LSP_INTEGRATION.md`](LSP_INTEGRATION.md). Published `strudel-lsp-server` (`1.2.0` onward, latest `1.7.0`) adopted exact `strudel-formatter@0.1.0` and delegates whole-document and range formatting to it; upgrading that server to `0.2.0` is a separate external release step.
+- `SPEC.md` §22 "Standard formatting integration" is met with linked external verification evidence in the M6 acceptance matrix in [`ROADMAP.md`](ROADMAP.md#acceptance-matrix-specmd-22).
 - Phase 5 items in `IMPLEMENTATION_PLAN.md` that describe protocol behavior are corrected to unchecked; they are not claims about this repository.
 
 ## ADR-015 — npm distribution
 
 **Status:** Decided 2026-12-02 (maintainer decision; roadmap M3).
 
-**Decision:** Distribute the formatter as a versioned npm package under AGPL-3.0-only, starting at `0.1.0`. The package exposes the public formatter API at the root and the dependency-free LSP conversion helpers at the `./lsp` subpath. Both point at compiled output produced by `prepack`; source, tests, benchmarks, and build metadata are excluded from the published tarball.
+**Decision:** Distribute the formatter as a versioned npm package under AGPL-3.0-or-later, starting at `0.1.0` and prepared at `0.2.0`. The package exposes the public formatter API at the root and the dependency-free LSP conversion helpers at the `./lsp` subpath. Both point at compiled output produced by `prepack`; source, tests, benchmarks, and build metadata are excluded from the published tarball, while `CHANGELOG.md` ships with the package.
 
 **Why:** `strudel-lsp-server` consumes this formatter as a library, and `docs/API.md`'s documented `import { createFormatter } from "strudel-formatter"` currently cannot resolve. A stable entry point and version make integration reproducible without coupling the server to this repository's internal paths.
 
 **Consequences:**
 
-- `npm publish` itself remains a maintainer action and requires explicit approval; this decision only prepares distribution metadata and evidence.
+- `npm publish` itself remains a maintainer action and requires explicit approval; this decision prepares distribution metadata, evidence, and the credential-free publishing workflow.
+- Publishing uses npm OIDC trusted publishing (`.github/workflows/publish.yml`, triggered by `v*` tags) with `id-token: write` and no long-lived `NPM_TOKEN`; npm generates provenance attestations automatically. The matching trusted publisher must be registered on npmjs.com for `PedroZappa/strudel-formatter` with workflow filename `publish.yml` and direct `npm publish` allowed (for example via `npm trust github strudel-formatter --file publish.yml --repo PedroZappa/strudel-formatter --allow-publish -y` while logged in).
 - `prepack` builds the package on every `npm pack`/`npm publish`, so the tarball cannot miss compiled files.
-- `engines` and pinned parser versions are published metadata; the AGPL-3.0-only license applies to the formatter and its pinned `tree-sitter-strudel@2.0.3` dependency.
+- `engines` and pinned parser versions are published metadata; the AGPL-3.0-or-later license applies to the formatter and its pinned `tree-sitter-strudel@2.2.1` dependency.
 - A consumer smoke test validates the packed artifact and both entry points without installing new dependencies.

@@ -5,8 +5,8 @@ This file lists integration work that connects the formatter to other Strudel pr
 ## LSP integration (split ownership; see ADR-014)
 - External `strudel-lsp-server` owns transport, capability advertisement, document versions, cancellation, concurrent requests, and configuration precedence.
 - This repository owns UTF-16 position/range conversion and whole-document edit construction in `lsp/format-adapter.ts`, covered by `tests/lsp/`.
-- Adopt `createFormatter().format`/`formatRange` in the external server; its published `1.1.0` formatting is still indentation-only.
-- Record the external integration/verification link before marking `SPEC.md` §22 LSP integration complete.
+- Adopted in external `strudel-lsp-server@1.2.0` onward (latest `1.7.0`): exact `strudel-formatter@0.1.0` dependency delegating `createFormatter().format`/`formatRange`, with upstream formatting docs and protocol tests linked in the M6 acceptance matrix. Upgrading that server to `0.2.0` is a separate external release step.
+- `SPEC.md` §22 LSP integration is recorded as complete with those external links ([LSP_INTEGRATION.md](LSP_INTEGRATION.md), [ROADMAP.md](ROADMAP.md#acceptance-matrix-specmd-22)).
 - Keep editor-specific logic out of formatter source.
 
 ## Atlas integration (optional, future)

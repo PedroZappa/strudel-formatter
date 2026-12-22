@@ -1,5 +1,6 @@
 import type { FormatDiagnostic } from "../api/types";
 import type { CstView } from "../parser/cst-types";
+import { isMiniNotationNode } from "../parser/cst-view";
 import type { ProtectedRegion } from "./protected-ranges";
 
 export interface SyntaxAnalysis {
@@ -20,6 +21,10 @@ export function analyzeSyntaxErrors(view: CstView): SyntaxAnalysis {
   const diagnostics: FormatDiagnostic[] = [];
 
   for (const node of view.nodes()) {
+    // Mini-notation subtrees live inside protected string/template content;
+    // their ERROR/MISSING nodes are literal text, not syntax errors.
+    if (isMiniNotationNode(node)) continue;
+
     if (node.isError) {
       regions.push({
         span: node.span,

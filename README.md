@@ -5,10 +5,10 @@ An independent, syntax-aware formatter for [Strudel](https://strudel.cc/) source
 ## Install
 
 ```bash
-npm install strudel-formatter@0.1.0
+npm install strudel-formatter@0.2.0
 ```
 
-Requires Node.js 18 or later. The parser is pinned to `tree-sitter-strudel@2.0.3` with `tree-sitter@0.25.1`; both are installed as dependencies. License: AGPL-3.0-only.
+Requires Node.js 18 or later. The parser is pinned to `tree-sitter-strudel@2.2.1` with `tree-sitter@0.25.1`; both are installed as dependencies. License: AGPL-3.0-or-later.
 
 ## Usage
 
@@ -45,4 +45,5 @@ The LSP server is maintained separately in [`strudel-lsp-server`](https://github
 - [Architecture](docs/ARCHITECTURE.md)
 - [Testing](docs/TESTING.md)
 - [Production readiness roadmap](docs/ROADMAP.md)
+- [Release notes](CHANGELOG.md)
 - [Full documentation index](docs/README.md)

@@ -2,12 +2,20 @@ import Parser = require("tree-sitter");
 import type { SourceDocument } from "../source/types";
 import type { CstNode, CstView, SourceSpan } from "./cst-types";
 
+// Since parser 2.1.0, mini-notation is parsed structurally only inside the
+// `pattern` field of `string` and `template_string` nodes. Errors confined to
+// these subtrees are literal content (ADR-003), not JavaScript syntax errors.
+export function isMiniNotationNode(node: CstNode): boolean {
+  return node.kind.startsWith("mini_");
+}
+
 class AdapterCstNode implements CstNode {
   readonly kind: string;
   readonly named: boolean;
   readonly isError: boolean;
   readonly isMissing: boolean;
-  readonly hasError: boolean;
+
+  private effectiveHasError: boolean;
 
   private textCache: string | undefined;
   private spanCache: SourceSpan | undefined;
@@ -28,7 +36,19 @@ class AdapterCstNode implements CstNode {
     this.named = raw.isNamed;
     this.isError = raw.isError;
     this.isMissing = raw.isMissing;
-    this.hasError = raw.hasError;
+    this.effectiveHasError = raw.hasError;
+  }
+
+  get hasError(): boolean {
+    return this.effectiveHasError;
+  }
+
+  suppressProtectedError(): void {
+    this.effectiveHasError = false;
+  }
+
+  recomputeErrorFromChildren(): void {
+    this.effectiveHasError = this.children().some((child) => child.hasError);
   }
 
   // Analysis passes only need node flags; reading text and positions from the
@@ -107,6 +127,22 @@ class TreeCstView implements CstView {
     this.source = source;
     this.rawRoot = tree.rootNode;
     this.root = this.wrap(this.rawRoot);
+    if (this.rawRoot.hasError) this.suppressProtectedLiteralErrors();
+  }
+
+  private suppressProtectedLiteralErrors(): void {
+    // Pre-order traversal reversed puts every descendant before its ancestors,
+    // so one pass recomputes `hasError` from the leaves upward. Errors inside
+    // `mini_*` subtrees are dropped; errors in real syntax (including template
+    // substitutions and missing literal delimiters) still propagate.
+    for (const node of [...this.nodes()].reverse()) {
+      if (!(node instanceof AdapterCstNode)) continue;
+      if (isMiniNotationNode(node)) {
+        node.suppressProtectedError();
+      } else if (!node.isError && !node.isMissing) {
+        node.recomputeErrorFromChildren();
+      }
+    }
   }
 
   wrap(node: Parser.SyntaxNode): CstNode {

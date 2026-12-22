@@ -1,16 +1,16 @@
 # Parser Integration Research
 
-**Status:** Phase 0 complete. Package identity and licensing are decided, dependencies are installed with exact pins, a local parser probe has run, and a parser-only performance baseline exists. Formatter implementation has not started.
+**Status:** Phase 0 complete; dependency pin upgraded to `2.2.1` on 2026-12-22 with formatter adaptation and full test verification. Stored parser/benchmark baselines from `2.0.3` remain historical evidence.
 
-Research date: 2026-11-30.
+Research date: 2026-11-30. Pin update: 2026-12-22.
 
 ## Selected dependency
 
-Decided 2026-11-30:
+Decided 2026-11-30; pin updated 2026-12-22:
 
-- Parser package: `tree-sitter-strudel@2.0.3`
+- Parser package: `tree-sitter-strudel@2.2.1`
 - Source repository: `PedroZappa/tree-sitter-strdl`
-- License: `AGPL-3.0-only`, explicitly accepted by the project owner after review
+- License: `AGPL-3.0-or-later`, explicitly accepted by the project owner after review
 - Tree-sitter runtime: `tree-sitter@0.25.1`, exact pin
 - Version policy: exact pins only; no caret ranges for parser or runtime
 
@@ -44,7 +44,7 @@ The decision follows `ADR-007` in [`DECISIONS.md`](DECISIONS.md). It resolves th
 - The latest GitHub release is `v2.0.3`; its repository `LICENSE` is AGPL-3.0-only.
 - Earlier releases, including `1.1.8`, were MIT. The latest MIT release from this repository is `v1.1.8`.
 - A separate package named `tree-sitter-strdl` exists with different maintainer and MIT metadata. It is not the selected dependency.
-- **Resolved:** Use `tree-sitter-strudel@2.0.3` and accept AGPL-3.0-only. The README/install-name discrepancy is tracked as a documentation inconsistency upstream, not as a reason to choose the other package.
+- **Resolved:** Use the latest PedroZappa `tree-sitter-strudel` release and accept AGPL-3.0-or-later. The README/install-name discrepancy is tracked as a documentation inconsistency upstream, not as a reason to choose the other package. The exact pin is now `2.2.1` (see "Parser upgrade to 2.2.1" below); the `2.0.3` findings above record the original Phase 0 evidence.
 
 ### Runtime and generated artifacts
 
@@ -53,9 +53,17 @@ The decision follows `ADR-007` in [`DECISIONS.md`](DECISIONS.md). It resolves th
 - Generated parser artifacts are committed in the parser repository.
 - The npm package is the primary distribution target; `tree-sitter` is not bundled.
 - No WASM or prebuilt native addon is promised by the upstream documentation.
-- **Verified locally:** `npm install` loaded the native addon successfully on Node `v26.8.2` with `tree-sitter@0.25.1`.
-- **Verified locally:** `node-types.json` contains 86 total node types, 40 named node types, and 31 field names, matching the documented scale.
-- **Verified locally:** `npm run phase0:bench` produced a 12-workload parser-only baseline. It is not a formatter benchmark.
+- **Verified locally:** `npm install` loaded the native addon successfully on Node `v26.8.2` with `tree-sitter@0.25.1`, and the `2.2.1` upgrade loaded and passed all 189 tests on Node `v26.15.1`.
+- **Verified locally:** The `2.0.3` probe's `node-types.json` contains 86 total node types, 40 named node types, and 31 field names. The installed `2.2.1` grammar ships 112 total node types, 60 named node types, and 40 field names.
+- **Verified locally:** `npm run phase0:bench` produced a 12-workload parser-only baseline for `2.0.3`. It is not a formatter benchmark.
+
+### Parser upgrade to 2.2.1 (2026-12-22)
+
+Per the upstream changelog: `2.1.0` parses mini-notation structurally inside double-quoted strings and substitution-free template literals, replacing the earlier flat template element list with `pattern: (mini_pattern)` (a public CST change); `2.2.0` adds sequenced Euclidean forms and aligns the parser's license to `AGPL-3.0-or-later`; `2.2.1` fixes generated-header packaging. Peer range `tree-sitter: ^0.25.0` and ABI 15 are unchanged, so `tree-sitter@0.25.1` remains pinned.
+
+Consequence for the formatter: mini-grammar `ERROR`/`MISSING` nodes inside `string` and `template_string` literal content (for example, quotes inside a template literal) previously caused ancestor `hasError` propagation and verbatim preservation of whole statements. Because mini-notation is protected literal content (ADR-003), `src/parser/cst-view.ts` recomputes `hasError` in a bottom-up pass when the raw tree has errors, suppressing errors under `mini_*` subtrees; `src/syntax/error-regions.ts` skips those nodes. Errors in real JavaScript syntax, including template substitutions and missing literal delimiters, still propagate and are reported. Regression coverage is in `tests/unit/rules/templates.test.ts`.
+
+Stored `2.0.3` benchmarks and performance waivers have not been re-measured for `2.2.1`; see [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md).
 
 ### CST coverage
 
@@ -141,10 +149,10 @@ These shapes confirm that error-region detection must rely on `hasError`, `ERROR
 
 | Risk | Status | Mitigation |
 |---|---|---|
-| Wrong npm package selected | Resolved | `tree-sitter-strudel@2.0.3` from `PedroZappa/tree-sitter-strdl` is the selected artifact. |
-| License incompatible with project distribution | Resolved by owner decision | AGPL-3.0-only accepted; license recorded in `package.json`, `package-lock.json`, and ADR-007. |
-| ABI/runtime mismatch | Verified | Exact `tree-sitter@0.25.1` pin loads the parser on Node `v26.8.2`. |
-| CST breaking change between versions | Open, mitigated | Exact pins; node kinds/fields captured in probe output; parser contract tests are required before formatter rule upgrades. |
+| Wrong npm package selected | Resolved | `tree-sitter-strudel@2.2.1` from `PedroZappa/tree-sitter-strdl` is the selected artifact. |
+| License incompatible with project distribution | Resolved by owner decision | AGPL-3.0-or-later accepted; license recorded in `package.json`, `package-lock.json`, and ADR-007. |
+| ABI/runtime mismatch | Verified | Exact `tree-sitter@0.25.1` pin loads the parser on Node `v26.8.2` (`2.0.3`) and `v26.15.1` (`2.2.1`). |
+| CST breaking change between versions | Realized in 2.1.0, mitigated | Exact pins; Phase 0 node kinds/fields captured in probe output; `mini_*` literal subtrees are treated as protected content, and parser contract tests are required before formatter rule upgrades. |
 | Unsupported JavaScript syntax | Open, mitigated | Preserve verbatim and report `UNSUPPORTED_SYNTAX`; request upstream grammar support if needed. |
 | Malformed-tree instability | Open, mitigated | Treat recovery as best-effort; test exact pinned version; separate stable and recovery fixtures. |
 | Native addon build failure | Verified | Clean fresh install loaded the native addon and parsed all probe samples. |

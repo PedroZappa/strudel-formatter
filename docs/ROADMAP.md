@@ -113,7 +113,7 @@ M0 and M1 may be worked in parallel, but M6 requires all of M1–M5 complete. M2
 
 **Goal:** A consumer can install/import a versioned package with a documented contract.
 
-**Decision gate:** Publish to npm, or consume internally? Record the choice. Publishing requires removing `private`, assigning a real version, and confirming AGPL-3.0-only obligations; internal consumption requires a stable documented import path instead.
+**Decision gate:** Publish to npm, or consume internally? Record the choice. Publishing requires removing `private`, assigning a real version, and confirming AGPL-3.0-or-later obligations; internal consumption requires a stable documented import path instead.
 
 - [x] Decide publication vs internal consumption and record it in `docs/DECISIONS.md`.
 - [x] Set a real version in `package.json` and `package-lock.json` (suggest `0.1.0` for a first release) and add `main`, `types`, and `exports` pointing at the built entry point. Add `files`, `engines`, `repository`, and `license` metadata if publishing.
@@ -153,6 +153,8 @@ M0 and M1 may be worked in parallel, but M6 requires all of M1–M5 complete. M2
 
 **Evidence (2026-12-02, regression gate):** `benchmarks/compare-performance.js` now exits 1 only for P50/P95/P99 regressions at or above a configurable threshold (default 5%), reports improvements without failing, and ignores workloads whose before/after values are under a 5 ms noise floor. Added `make bench-compare` with `BENCH_BASE`, `BENCH_CANDIDATE`, and `BENCH_THRESHOLD` overrides. `.github/workflows/ci.yml` gained a separate `performance` job that runs two short Phase 6 measurements (5 iterations, 1 warmup) on the same runner, compares them with a 25% threshold, and leaves the fast `verify` job unchanged. Verified with synthetic result files: identical and improved candidates exit 0, a 40% regression exits 1, and a sub-5 ms doubling is ignored. The remote CI run itself has not yet been observed.
 
+**Dependency change (2026-12-22):** Parser pin raised from `2.0.3` to `2.2.1` (ADR-007). The four formal P95 waivers were re-measured under `2.2.1` (Node v26.15.1; 30 iterations plus 5 warmup) and re-approved by the maintainer: `real-world` 21.27 ms, `large-composition` 71.41 ms, `large-document-5000` 607.11 ms, `large-document-10000` 1293.08 ms. Updated evidence is in [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md#performance-waivers-2026-12-22) and [`phase6-performance.json`](../benchmarks/results/phase6-performance.json); the `2.0.3` measurements above remain historical.
+
 ---
 
 ## M5 — Align documentation and test fidelity with the claims
@@ -191,10 +193,10 @@ M0 and M1 may be worked in parallel, but M6 requires all of M1–M5 complete. M2
 
 - [x] Complete the acceptance matrix below with a link to the test, benchmark result, document, or CI run that proves each row.
 - [x] Confirm every discovered bug has a permanent regression test (`SPEC.md` §23.16), including the ASI and per-call profile defects from M1.
-- [ ] Confirm no blocker from M0–M5 remains open; record any waiver and its approver.
-- [ ] Update `docs/README.md` status from "Phase 7 complete" to a production-ready statement only after the matrix is complete, and cut the release version from M3.
+- [x] Confirm no blocker from M0–M5 remains open; record any waiver and its approver. The four P95 deviations were re-measured on parser `2.2.1` and re-approved by the maintainer on 2026-12-22; the §22 LSP row is closed with external adoption evidence.
+- [x] Update `docs/README.md` status from "Phase 7 complete" to a production-ready statement only after the matrix is complete, and cut the release version from M3. Version `0.2.0` and [CHANGELOG.md](../CHANGELOG.md) are prepared; `npm publish` itself remains an approval-gated maintainer action.
 
-**Acceptance:** All §22 rows have evidence; no open blockers; version and release notes published.
+**Acceptance:** All §22 rows have evidence; no open blockers; version and release notes prepared for `0.2.0` (publishing is approval-gated).
 **Verification:** `make ci`, `npm run phase6:bench`, final matrix review.
 **Files:** `docs/README.md`, this roadmap (acceptance matrix), release metadata.
 
@@ -203,7 +205,7 @@ M0 and M1 may be worked in parallel, but M6 requires all of M1–M5 complete. M2
 | Requirement | Evidence |
 |---|---|
 | Independent formatter module | [`src/index.ts`](../src/index.ts), [`package.json`](../package.json) exports, [`tests/unit/api/formatter.test.ts`](../tests/unit/api/formatter.test.ts); no LSP imports in `src/` |
-| Reuses independent Strudel parser | Pinned `tree-sitter-strudel@2.0.3` in [`package.json`](../package.json), [`PARSER_RESEARCH.md`](PARSER_RESEARCH.md), [`spikes/phase0-parser-probe.js`](../spikes/phase0-parser-probe.js) |
+| Reuses independent Strudel parser | Pinned `tree-sitter-strudel@2.2.1` in [`package.json`](../package.json), [`PARSER_RESEARCH.md`](PARSER_RESEARCH.md), [`spikes/phase0-parser-probe.js`](../spikes/phase0-parser-probe.js) |
 | Syntax-aware formatting | Rule units in [`tests/unit/rules/`](../tests/unit/rules/) and normalized-CST checks in [`fixtures.test.ts`](../tests/fixtures/fixtures.test.ts) |
 | Layout engine | [`src/layout/printer.ts`](../src/layout/printer.ts), [`printer.test.ts`](../tests/unit/layout/printer.test.ts), column-aware range tests in [`range-formatting.test.ts`](../tests/unit/range/range-formatting.test.ts) |
 | No intentional musical behaviour changes | [`semicolons.test.ts`](../tests/unit/rules/semicolons.test.ts), [`unparsed-keywords.test.ts`](../tests/unit/rules/unparsed-keywords.test.ts), [`formatting.property.test.ts`](../tests/property/formatting.property.test.ts), preservation fixtures |
@@ -215,11 +217,13 @@ M0 and M1 may be worked in parallel, but M6 requires all of M1–M5 complete. M2
 | Handles incomplete code | [`partial-source.test.ts`](../tests/unit/api/partial-source.test.ts), [`error-policies.test.ts`](../tests/unit/api/error-policies.test.ts), [`incomplete-and-invalid-source/`](../tests/fixtures/incomplete-and-invalid-source/) |
 | Determinism | [`formatting.property.test.ts`](../tests/property/formatting.property.test.ts), [`malformed.test.ts`](../tests/fuzz/malformed.test.ts) |
 | Idempotency | [`fixtures.test.ts`](../tests/fixtures/fixtures.test.ts), idempotency property in [`formatting.property.test.ts`](../tests/property/formatting.property.test.ts) |
-| Standard LSP integration | **PENDING** — local adapter evidence: [`ADR-014`](DECISIONS.md#adr-014--lsp-server-ownership-and-formatter-boundary), [`tests/lsp/format-adapter.test.ts`](../tests/lsp/format-adapter.test.ts), [`LSP_INTEGRATION.md`](LSP_INTEGRATION.md); external adoption/verification link still required |
-| Percentile-based benchmarks | [`phase6-performance.json`](../benchmarks/results/phase6-performance.json), [waivers](IMPLEMENTATION_PLAN.md#performance-waivers-2026-12-02), [`ci.yml`](../.github/workflows/ci.yml) regression job |
-| Unit, integration, property and fuzz tests | `npm test`: 185 passing across [`tests/unit/`](../tests/unit/), [`tests/fixtures/`](../tests/fixtures/), [`tests/property/`](../tests/property/), [`tests/fuzz/`](../tests/fuzz/), [`tests/lsp/`](../tests/lsp/) |
+| Standard LSP integration | Local adapter: [`ADR-014`](DECISIONS.md#adr-014--lsp-server-ownership-and-formatter-boundary), [`tests/lsp/format-adapter.test.ts`](../tests/lsp/format-adapter.test.ts), [`LSP_INTEGRATION.md`](LSP_INTEGRATION.md). External verification: published [`strudel-lsp-server`](https://github.com/PedroZappa/strudel-lsp-server) (`1.2.0` onward, latest `1.7.0`) depends on exact `strudel-formatter@0.1.0` and delegates whole-document and range formatting to it — see its [`FORMATTING.md`](https://github.com/PedroZappa/strudel-lsp-server/blob/main/docs/FORMATTING.md), [`LSP_FEATURES.md`](https://github.com/PedroZappa/strudel-lsp-server/blob/main/docs/LSP_FEATURES.md#formatting-policy), and [`CHANGELOG.md`](https://github.com/PedroZappa/strudel-lsp-server/blob/main/CHANGELOG.md). Upgrading that server to `0.2.0` remains its own release step. |
+| Percentile-based benchmarks | [`phase6-performance.json`](../benchmarks/results/phase6-performance.json) (re-measured on parser `2.2.1`), [waivers](IMPLEMENTATION_PLAN.md#performance-waivers-2026-12-22), [`ci.yml`](../.github/workflows/ci.yml) regression job |
+| Unit, integration, property and fuzz tests | `npm test`: 189 passing across [`tests/unit/`](../tests/unit/), [`tests/fixtures/`](../tests/fixtures/), [`tests/property/`](../tests/property/), [`tests/fuzz/`](../tests/fuzz/), [`tests/lsp/`](../tests/lsp/) |
 | No known critical corruption or crash defects | [`malformed.test.ts`](../tests/fuzz/malformed.test.ts), [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md), regression tests in [`tests/unit/rules/`](../tests/unit/rules/) |
 | Complete public API and configuration reference | [`API.md`](API.md), [`CONFIGURATION.md`](CONFIGURATION.md), [`README.md`](../README.md), [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md) |
+
+**Evidence (2026-12-22, M6 sign-off):** Parser pin raised to `2.2.1` with formatter adaptation and 189 passing tests; four P95 deviations re-measured on `2.2.1` and re-approved by the maintainer; §22 LSP criterion closed by external adoption in published `strudel-lsp-server` (`1.2.0`–`1.7.0`, registry dependency `strudel-formatter@0.1.0`, upstream formatting docs and protocol tests). Version `0.2.0` and [`CHANGELOG.md`](../CHANGELOG.md) are prepared; `npm publish` remains an approval-gated maintainer action.
 
 ---
 

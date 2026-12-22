@@ -159,7 +159,7 @@ A parser contract test suite can:
 
 **Performance verification (historical Phase 2 baseline):** `npm run phase2:bench` measured the full formatter against the original 12 datasets in isolated child processes and wrote `benchmarks/results/phase2-format-baseline.json`. That baseline was recorded on darwin arm64 / Apple M4 Pro / 12 CPUs / Node v26.8.2, where 8/12 workloads met the SPEC §13.1 P95 budget. Recorded deviations were `large-composition` 123.19 ms vs 50 ms (500 lines), `real-world` 24.13 ms vs 10 ms (100 lines), `long-method-chains` 26.40 ms vs 10 ms, and `large-arrays-and-objects` 16.27 ms vs 10 ms. Measuring exposed an exponential doc-growth OOM in `deeply-nested-calls`; container rules now build each child doc once and the printer memoizes flat-width, so the 40-deep dataset formats in ~5 ms.
 
-**Current measurements:** the authoritative result is `benchmarks/results/phase6-performance.json`, recorded on linux x64 / 12th Gen Intel i9-12900KF / Node v26.14.0 across all 14 stored workloads (the original 12 plus the 5,000- and 10,000-line datasets added in Phase 6/roadmap M4). After the measured optimizations, 10/14 workloads meet budget and 4 are formally waived in the [waivers table](#performance-waivers-2026-12-02). Hardware- and version-specific numbers from the darwin baseline above are historical evidence only and are not compared against the linux results.
+**Current measurements:** the authoritative result is `benchmarks/results/phase6-performance.json`, re-measured on 2026-12-22 on linux x64 / 12th Gen Intel i9-12900KF / Node v26.15.1 with `tree-sitter@0.25.1`, `tree-sitter-strudel@2.2.1`, and `strudel-formatter@0.2.0` across all 14 stored workloads (the original 12 plus the 5,000- and 10,000-line datasets added in Phase 6/roadmap M4). After the measured optimizations, 10/14 workloads meet budget and 4 are formally waived in the [waivers table](#performance-waivers-2026-12-22). Hardware- and version-specific numbers from the darwin baseline above are historical evidence only and are not compared against the linux results.
 
 ### Modules touched
 
@@ -327,6 +327,8 @@ A parser contract test suite can:
 
 **Status (2026-12-02):** Corrected by roadmap M2. This repository owns only the adapter, UTF-16 conversion helpers, and whole-document edit construction; protocol handlers and server behavior live in the external `strudel-lsp-server` repository (ADR-014). Published server formatting is indentation-only through `1.1.0`, so `SPEC.md` §22 LSP integration remains pending external adoption. Checked items below describe artifacts in this repository only.
 
+**Status update (2026-12-22):** Published `strudel-lsp-server` (`1.2.0` onward, latest `1.7.0`) adopted exact `strudel-formatter@0.1.0` and delegates whole-document and range formatting to it, with upstream formatting docs and protocol tests. `SPEC.md` §22 is now closed in the [`ROADMAP.md`](ROADMAP.md#acceptance-matrix-specmd-22) matrix; the external-server items below remain unchecked here because they are claims about that repository, not this one.
+
 ### Work
 
 - [x] Add an LSP adapter outside the formatter module.
@@ -404,25 +406,25 @@ A parser contract test suite can:
 
 Workload targets from `SPEC.md` section 13.3 (corrected 2026-12-02; each tier has a documented waiver below):
 
-- [ ] **≤100 lines** — P95 < 10 ms — `real-world` measured 21.54 ms (waived); smaller workloads pass.
-- [ ] **≤1,000 lines** — P95 < 50 ms — `large-composition` measured 68.29 ms (waived); other workloads in this tier pass.
-- [ ] **≤5,000 lines** — P95 < 200 ms — `large-document-5000` measured 619.44 ms (waived).
-- [ ] **≤10,000 lines** — P95 < 500 ms — `large-document-10000` measured 1235.73 ms (waived).
+- [ ] **≤100 lines** — P95 < 10 ms — `real-world` measured 21.27 ms (waived for v0.2.0); smaller workloads pass.
+- [ ] **≤1,000 lines** — P95 < 50 ms — `large-composition` measured 71.41 ms (waived for v0.2.0); other workloads in this tier pass.
+- [ ] **≤5,000 lines** — P95 < 200 ms — `large-document-5000` measured 607.11 ms (waived for v0.2.0).
+- [ ] **≤10,000 lines** — P95 < 500 ms — `large-document-10000` measured 1293.08 ms (waived for v0.2.0).
 
 Targets are initial engineering goals; deviations must be documented with evidence.
 
 **Performance verification:** `benchmarks/results/phase6-performance.json` records hardware, runtime, parser/formatter versions, dataset characteristics, P50/P95/P99, mean, min, max, standard deviation, throughput, and memory for all 14 stored workloads. After the measured optimizations, 10 workloads meet budget and 4 are waived below. The earlier 7-deviation baseline and the optimization evidence are recorded in [`ROADMAP.md`](ROADMAP.md#m4--meet-or-formally-waive-the-performance-targets).
 
-### Performance waivers (2026-12-02)
+### Performance waivers (2026-12-22)
 
-Approved under the hybrid optimize-then-waive decision recorded in `ROADMAP.md` M4. Evidence for every row: `benchmarks/results/phase6-performance.json` (linux x64, 12th Gen Intel i9-12900KF, Node v26.14.0, tree-sitter 0.25.1, parser 2.0.3, formatter 0.1.0, 30 iterations plus 5 warmup per workload).
+First approved under the hybrid optimize-then-waive decision recorded in `ROADMAP.md` M4, then re-measured and re-approved for the `tree-sitter-strudel@2.2.1` pin. Evidence for every row: `benchmarks/results/phase6-performance.json` (linux x64, 12th Gen Intel i9-12900KF, Node v26.15.1, tree-sitter 0.25.1, parser 2.2.1, formatter 0.2.0, 30 iterations plus 5 warmup per workload). The earlier 2026-12-02 numbers measured on parser `2.0.3` remain in `ROADMAP.md` M4 as historical evidence.
 
 | Workload | Lines | P95 | Budget | Ratio | Evidence-backed rationale | Approver |
 |---|---:|---:|---:|---:|---|---|
-| `real-world` | 100 | 21.54 ms | 10 ms | 2.15× | Densest 100-line fixture; remaining cost is native CST node/field materialization after optimization. | Maintainer (hybrid decision) |
-| `large-composition` | 500 | 68.29 ms | 50 ms | 1.37× | Reduced from 146.56 ms by the measured CST caching and skipped analysis passes; remaining gap is small. | Maintainer (hybrid decision) |
-| `large-document-5000` | 5,000 | 619.44 ms | 200 ms | 3.10× | Reduced from 2318.32 ms (3.7× faster); cost scales with ~10× the nodes of the 500-line tier. | Maintainer (hybrid decision) |
-| `large-document-10000` | 10,000 | 1235.73 ms | 500 ms | 2.47× | Reduced from 4814.68 ms (3.9× faster); same scaling limit at double the 5k workload. | Maintainer (hybrid decision) |
+| `real-world` | 100 | 21.27 ms | 10 ms | 2.13× | Densest 100-line fixture; remaining cost is native CST node/field materialization after optimization. | Maintainer (2026-12-22 re-approval) |
+| `large-composition` | 500 | 71.41 ms | 50 ms | 1.43× | Reduced from 146.56 ms by the measured CST caching and skipped analysis passes; remaining gap is small. | Maintainer (2026-12-22 re-approval) |
+| `large-document-5000` | 5,000 | 607.11 ms | 200 ms | 3.04× | Reduced from 2318.32 ms (3.8× faster); cost scales with ~10× the nodes of the 500-line tier. | Maintainer (2026-12-22 re-approval) |
+| `large-document-10000` | 10,000 | 1293.08 ms | 500 ms | 2.59× | Reduced from 4814.68 ms (3.7× faster); same scaling limit at double the 5k workload. | Maintainer (2026-12-22 re-approval) |
 
 Waivers are tied to the recorded hardware/runtime and dependency versions. Re-measure and re-approve when the parser, formatter, or benchmark hardware changes; they are not blanket exemptions for future regression.
 
@@ -447,14 +449,14 @@ Waivers are tied to the recorded hardware/runtime and dependency versions. Re-me
 - [x] Publish benchmark report.
 - [x] Document LSP integration boundary.
 - [x] Version formatter and parser compatibility explicitly.
-- [ ] Verify all acceptance criteria in `SPEC.md` section 22. 17 rows have local evidence; the LSP row remains pending external adoption (see [`ROADMAP.md`](ROADMAP.md#acceptance-matrix-specmd-22)).
+- [x] Verify all acceptance criteria in `SPEC.md` section 22. All 18 rows have local or linked external evidence, including LSP adoption in published `strudel-lsp-server` (see [`ROADMAP.md`](ROADMAP.md#acceptance-matrix-specmd-22)).
 
 ### Exit criteria
 
-- [x] Every mandatory acceptance criterion is met or the release is not declared production-ready. Production readiness is **not** declared: LSP adoption is pending and four P95 targets are waived with evidence.
-- [x] Every discovered bug has a permanent regression test. The ASI, per-call profile, mid-line range, and `throw`/`yield` defects have dedicated tests; the `check-commands` recipe and packaging-file defects are covered by `tests/unit/tooling/regressions.test.ts`.
+- [x] Every mandatory acceptance criterion is met or the release is not declared production-ready. All 18 `SPEC.md` §22 rows have evidence; four P95 targets are formally waived with re-measured evidence under parser `2.2.1`, and LSP adoption is verified externally.
+- [x] Every discovered bug has a permanent regression test. The ASI, per-call profile, mid-line range, `throw`/`yield`, and parser `2.1.0` mini-notation CST defects have dedicated tests; the `check-commands` recipe and packaging-file defects are covered by `tests/unit/tooling/regressions.test.ts`.
 - [x] Documentation matches actual behavior.
-- [x] Versioned release includes parser version constraints and license information. Package metadata for `0.1.0` is prepared; the actual npm publish remains approval-gated.
+- [x] Versioned release includes parser version constraints and license information. Package metadata and release notes for `0.2.0` are prepared; the actual npm publish remains approval-gated.
 
 ## Definition of done for each formatting rule
 
