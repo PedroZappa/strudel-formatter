@@ -117,6 +117,25 @@ Never swallow exceptions. Parse errors are data; implementation failures are exc
 
 Phase 4 implements range formatting through `formatRange`: it selects the smallest safe enclosing syntax region, formats it with the same engine as full-document formatting, and returns `RANGE_NOT_SAFE` when no safe region exists. Profile presets are applied during config resolution. See [`ADR-009`](DECISIONS.md) and [`ADR-013`](DECISIONS.md).
 
+## Narrow-edit contract for range formatting
+
+`formatRange` selects the safe region through the internal helper `smallestSafeEnclosingRegion(cst, source, range, protectedRanges)`. Its result shape is:
+
+```ts
+export interface SafeRegion {
+  readonly node: CstNode;      // selected CST node (internal type)
+  readonly startUtf16: number; // node.span.startUtf16, inclusive
+  readonly endUtf16: number;   // node.span.endUtf16, exclusive
+  readonly expanded: boolean;  // true when the node span exceeds the request
+}
+```
+
+The helper returns `undefined` when the range partially intersects protected content (strings, template strings, comments) or a syntax error/missing node, when the selected node is itself protected or error-bearing, or when a non-whole-document range reaches the CST root. `expanded` reports whether the selected node had to grow beyond the requested range. An exact whole-document range uses the full-document formatting path instead of selecting the root.
+
+`formatRange` replaces only `source.slice(startUtf16, endUtf16)` with the formatted region; every UTF-16 code unit before `startUtf16` and from `endUtf16` onward is unchanged. On `RANGE_NOT_SAFE` or `strict` refusal, `formatted === source`. `FormatResult` is unchanged and does not carry the region span.
+
+An LSP consumer can build a narrow `TextEdit` without changing the public formatter API: take the longest common UTF-16 prefix and suffix of `source` and `result.formatted`, move either boundary outward when it would split a surrogate pair, and convert `[startUtf16, endUtf16]` with `offsetToPosition` from `strudel-formatter/lsp`. That replacement span is always contained within `[region.startUtf16, region.endUtf16]`, and applying the edit to `source` yields exactly `result.formatted`. `fullDocumentEdit` remains available and unchanged for whole-document requests. See [`LSP_INTEGRATION.md`](LSP_INTEGRATION.md).
+
 ## Idempotency and determinism
 
 For all supported inputs and configurations:

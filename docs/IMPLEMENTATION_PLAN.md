@@ -327,7 +327,7 @@ A parser contract test suite can:
 
 **Status (2026-12-02):** Corrected by roadmap M2. This repository owns only the adapter, UTF-16 conversion helpers, and whole-document edit construction; protocol handlers and server behavior live in the external `strudel-lsp-server` repository (ADR-014). Published server formatting is indentation-only through `1.1.0`, so `SPEC.md` §22 LSP integration remains pending external adoption. Checked items below describe artifacts in this repository only.
 
-**Status update (2026-12-22):** Published `strudel-lsp-server` (`1.2.0` onward, latest `1.7.0`) adopted exact `strudel-formatter@0.1.0` and delegates whole-document and range formatting to it, with upstream formatting docs and protocol tests. `SPEC.md` §22 is now closed in the [`ROADMAP.md`](ROADMAP.md#acceptance-matrix-specmd-22) matrix; the external-server items below remain unchecked here because they are claims about that repository, not this one.
+**Status update (2026-12-22; refreshed 2026-12-28):** Published `strudel-lsp-server` (`1.2.0` onward, latest `1.8.0`) delegates whole-document and range formatting to this formatter; `1.8.0` pins exact `strudel-formatter@0.2.0` and returns narrow edits (server ADR-194/195/196), with upstream formatting docs and protocol tests. `SPEC.md` §22 is now closed in the [`ROADMAP.md`](ROADMAP.md#acceptance-matrix-specmd-22) matrix; the external-server items below remain unchecked here because they are claims about that repository, not this one.
 
 ### Work
 

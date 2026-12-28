@@ -190,7 +190,7 @@ This document records the decisions that must be enforced before implementation.
 **Consequences:**
 
 - `src/` must never import an LSP protocol library; `lsp/` contains only pure conversion/edit helpers and is covered by tests that do not start a server.
-- The integration contract is documented in [`LSP_INTEGRATION.md`](LSP_INTEGRATION.md). Published `strudel-lsp-server` (`1.2.0` onward, latest `1.7.0`) adopted exact `strudel-formatter@0.1.0` and delegates whole-document and range formatting to it; upgrading that server to `0.2.0` is a separate external release step.
+- The integration contract is documented in [`LSP_INTEGRATION.md`](LSP_INTEGRATION.md). Published `strudel-lsp-server` (`1.2.0` onward, latest `1.8.0`) delegates whole-document and range formatting to this formatter; `1.8.0` pins exact `strudel-formatter@0.2.0` and returns narrow edits over the minimal changed span (server [ADR-195](https://github.com/PedroZappa/strudel-lsp-server/blob/main/docs/DECISIONS.md#adr-195--a-3-formatter-and-parser-dependency-chain-verification) and [ADR-196](https://github.com/PedroZappa/strudel-lsp-server/blob/main/docs/DECISIONS.md#adr-196--a-1-narrow-formatting-edits-via-minimal-server-side-diff)).
 - `SPEC.md` §22 "Standard formatting integration" is met with linked external verification evidence in the M6 acceptance matrix in [`ROADMAP.md`](ROADMAP.md#acceptance-matrix-specmd-22).
 - Phase 5 items in `IMPLEMENTATION_PLAN.md` that describe protocol behavior are corrected to unchecked; they are not claims about this repository.
 
@@ -209,3 +209,29 @@ This document records the decisions that must be enforced before implementation.
 - `prepack` builds the package on every `npm pack`/`npm publish`, so the tarball cannot miss compiled files.
 - `engines` and pinned parser versions are published metadata; the AGPL-3.0-or-later license applies to the formatter and its pinned `tree-sitter-strudel@2.2.1` dependency.
 - A consumer smoke test validates the packed artifact and both entry points without installing new dependencies.
+
+## ADR-016 — LSP configuration option exposure (F-4 evaluation)
+
+**Status:** Evaluated 2026-12-28 (roadmap F-4); no formatter option, API, or server setting is added.
+
+**Problem:** F-4 asks whether a subset of the formatter's existing options should be exposed through the external LSP server's configuration. It was blocked on the server's A-1 decision.
+
+**Evidence:**
+
+- [ADR-014](#adr-014--lsp-server-ownership-and-formatter-boundary): the external server owns configuration precedence and capability advertisement; this repository owns only the public `Formatter` API and pure conversion/edit helpers in `lsp/`.
+- `strudel-lsp-server` ADR-196 (accepted 2026-12-28) resolved A-1 with a minimal server-side UTF-16 diff instead of waiting for upstream `smallestSafeEnclosingRegion` (F-2); its capability matrix, configuration keys, dependency pins, and package version are unchanged.
+- `strudel-lsp-server` ADR-034, ADR-052, and `docs/FORMATTING.md`: formatting maps only standard LSP `tabSize`/`insertSpaces` to `tabWidth`/`useTabs`; no custom formatting setting exists and internal engine settings remain unexposed.
+- [`CONFIGURATION.md`](CONFIGURATION.md): every formatter option is already validated through `PartialFormatConfig`, and `format`/`formatRange` accept per-request options without formatter changes.
+
+**Alternatives:**
+
+1. Expose no additional options now (recommended).
+2. Expose a small subset of existing options as custom server settings.
+3. Expose all formatter options or invent LSP-only options (rejected: broadens the server's frozen configuration contract without a demonstrated editor requirement).
+
+**Decision:** Keep this repository's API, options, exports, and version unchanged. The A-1 decision is now recorded upstream, so F-4's blocker is resolved; any option exposure remains a separate server-side additive-MINOR contract decision under the server's ADR-034/052/063 stability boundary. If the server later elects to expose a subset, `printWidth` and `chainStyle` are the safest initial candidates: both are already validated, layout-only, and passable per request through `PartialFormatConfig`. `semi`, `endOfLine`, `quoteStyle`, and `errorPolicy` require separate review for ASI protection, document line endings, semantic preservation, and invalid-source behavior. `miniNotation.preserveContent: false` remains rejected in v1.
+
+**Consequences:**
+
+- No new option, export, config key, version bump, or publishing action in this repository; [`LSP_INTEGRATION.md`](LSP_INTEGRATION.md#integration-contract-for-strudel-lsp-server180) step 5 remains the current mapping contract.
+- Downstream option exposure stays in `strudel-lsp-server`'s "Formatting refinement" roadmap candidates.

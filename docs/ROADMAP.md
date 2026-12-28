@@ -1,6 +1,6 @@
 # Production Readiness Roadmap
 
-**Status:** Draft — created 2026-12-02. This is a plan, not a claim of implementation.
+**Status:** M0–M6 recorded complete (2026-12-02 to 2026-12-22); open items are in [Post-0.2.0 work](#post-020-work-opened-2026-12-28). Created 2026-12-02.
 **Goal:** Close the gaps found in the 2026-12-02 deployment-readiness assessment and independent code review so the formatter satisfies every mandatory criterion in [`SPEC.md`](../SPEC.md) §22.
 **Authority:** `SPEC.md` remains authoritative. If this roadmap and `SPEC.md` disagree, `SPEC.md` wins until it is amended.
 
@@ -217,7 +217,7 @@ M0 and M1 may be worked in parallel, but M6 requires all of M1–M5 complete. M2
 | Handles incomplete code | [`partial-source.test.ts`](../tests/unit/api/partial-source.test.ts), [`error-policies.test.ts`](../tests/unit/api/error-policies.test.ts), [`incomplete-and-invalid-source/`](../tests/fixtures/incomplete-and-invalid-source/) |
 | Determinism | [`formatting.property.test.ts`](../tests/property/formatting.property.test.ts), [`malformed.test.ts`](../tests/fuzz/malformed.test.ts) |
 | Idempotency | [`fixtures.test.ts`](../tests/fixtures/fixtures.test.ts), idempotency property in [`formatting.property.test.ts`](../tests/property/formatting.property.test.ts) |
-| Standard LSP integration | Local adapter: [`ADR-014`](DECISIONS.md#adr-014--lsp-server-ownership-and-formatter-boundary), [`tests/lsp/format-adapter.test.ts`](../tests/lsp/format-adapter.test.ts), [`LSP_INTEGRATION.md`](LSP_INTEGRATION.md). External verification: published [`strudel-lsp-server`](https://github.com/PedroZappa/strudel-lsp-server) (`1.2.0` onward, latest `1.7.0`) depends on exact `strudel-formatter@0.1.0` and delegates whole-document and range formatting to it — see its [`FORMATTING.md`](https://github.com/PedroZappa/strudel-lsp-server/blob/main/docs/FORMATTING.md), [`LSP_FEATURES.md`](https://github.com/PedroZappa/strudel-lsp-server/blob/main/docs/LSP_FEATURES.md#formatting-policy), and [`CHANGELOG.md`](https://github.com/PedroZappa/strudel-lsp-server/blob/main/CHANGELOG.md). Upgrading that server to `0.2.0` remains its own release step. |
+| Standard LSP integration | Local adapter: [`ADR-014`](DECISIONS.md#adr-014--lsp-server-ownership-and-formatter-boundary), [`tests/lsp/format-adapter.test.ts`](../tests/lsp/format-adapter.test.ts), [`LSP_INTEGRATION.md`](LSP_INTEGRATION.md). External verification: published [`strudel-lsp-server`](https://github.com/PedroZappa/strudel-lsp-server) (`1.2.0` onward, latest `1.8.0`) depends on exact `strudel-formatter@0.2.0` and delegates whole-document and range formatting to it with narrow edits — see its [`FORMATTING.md`](https://github.com/PedroZappa/strudel-lsp-server/blob/main/docs/FORMATTING.md), [`LSP_FEATURES.md`](https://github.com/PedroZappa/strudel-lsp-server/blob/main/docs/LSP_FEATURES.md#formatting-policy), [`CHANGELOG.md`](https://github.com/PedroZappa/strudel-lsp-server/blob/main/CHANGELOG.md), and [ADR-196](https://github.com/PedroZappa/strudel-lsp-server/blob/main/docs/DECISIONS.md#adr-196--a-1-narrow-formatting-edits-via-minimal-server-side-diff). |
 | Percentile-based benchmarks | [`phase6-performance.json`](../benchmarks/results/phase6-performance.json) (re-measured on parser `2.2.1`), [waivers](IMPLEMENTATION_PLAN.md#performance-waivers-2026-12-22), [`ci.yml`](../.github/workflows/ci.yml) regression job |
 | Unit, integration, property and fuzz tests | `npm test`: 189 passing across [`tests/unit/`](../tests/unit/), [`tests/fixtures/`](../tests/fixtures/), [`tests/property/`](../tests/property/), [`tests/fuzz/`](../tests/fuzz/), [`tests/lsp/`](../tests/lsp/) |
 | No known critical corruption or crash defects | [`malformed.test.ts`](../tests/fuzz/malformed.test.ts), [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md), regression tests in [`tests/unit/rules/`](../tests/unit/rules/) |
@@ -226,6 +226,48 @@ M0 and M1 may be worked in parallel, but M6 requires all of M1–M5 complete. M2
 **Evidence (2026-12-22, M6 sign-off):** Parser pin raised to `2.2.1` with formatter adaptation and 189 passing tests; four P95 deviations re-measured on `2.2.1` and re-approved by the maintainer; §22 LSP criterion closed by external adoption in published `strudel-lsp-server` (`1.2.0`–`1.7.0`, registry dependency `strudel-formatter@0.1.0`, upstream formatting docs and protocol tests). Version `0.2.0` and [`CHANGELOG.md`](../CHANGELOG.md) are prepared; `npm publish` remains an approval-gated maintainer action.
 
 ---
+
+## Post-0.2.0 work (opened 2026-12-28)
+
+Proposed from a cross-project status review. The `v0.2.0` tag and npm
+publication are confirmed (F-1). The M6 note that "`npm publish` remains an
+approval-gated maintainer action" predates `strudel-lsp-server@1.8.0`, which
+pins `strudel-formatter@0.2.0`. That note and the `Draft` header were stale;
+F-1 corrects them.
+
+- [x] **F-1 (P0): release status verified 2026-12-28.** The npm registry lists
+  `strudel-formatter@0.2.0`; the local `v0.2.0` tag is present. The roadmap
+  header was corrected. The stale note in M6 that "`npm publish` remains an
+  approval-gated maintainer action" is historical evidence of the prepare step,
+  not a current status claim.
+- [x] **F-2 (P1): document the narrow-edit contract for the LSP (verified
+  2026-12-28).** Documented the `SafeRegion` result shape
+  (`{ node, startUtf16, endUtf16, expanded }`), rejection rules, unchanged
+  outside-region guarantee, and the surrogate-safe minimal-diff narrow-edit
+  derivation in [`API.md`](API.md#narrow-edit-contract-for-range-formatting);
+  linked it from [`LSP_INTEGRATION.md`](LSP_INTEGRATION.md#integration-contract-for-strudel-lsp-server180).
+  Added `tests/unit/range/narrow-edit-contract.test.ts` pinning exact/expanded/unsafe
+  region shapes, prefix/suffix preservation across Unicode and CRLF, containment
+  of the narrow edit inside the safe region, surrogate-boundary safety, and
+  zero-width edits for `RANGE_NOT_SAFE`. The public API, exports, version
+  (`0.2.0`), and full-document result are unchanged. `make ci` exits 0 with 192
+  tests passing.
+- [x] **F-3 (P2): keep the parser gap visible (verified 2026-12-28).** Added
+  `tests/unit/rules/parser-gap.test.ts` as a pin tripwire: it asserts
+  `PARSER_VERSION === "2.2.1"`, that the installed `node-types.json` has no
+  `throw`/`yield` node kinds, and the observed `expression_statement` shapes for
+  `throw new Error("x")` and `yield [1].forEach(f)`. Recorded the re-check
+  procedure before any pin bump in
+  [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md#parser-coupling-and-recovery).
+  `make ci` exits 0 with 193 tests passing.
+- [x] **F-4 (P2): option exposure evaluated (2026-12-28).** `strudel-lsp-server`
+  A-1 was resolved by [ADR-196](https://github.com/PedroZappa/strudel-lsp-server/blob/main/docs/DECISIONS.md#adr-196--a-1-narrow-formatting-edits-via-minimal-server-side-diff)
+  (minimal server-side UTF-16 diff; capability and configuration keys unchanged).
+  Recorded the evaluation in [`ADR-016`](DECISIONS.md#adr-016--lsp-configuration-option-exposure-f-4-evaluation):
+  no new options, exports, or settings here; `printWidth` and `chainStyle` are
+  the recommended future server-side subset, and downstream exposure remains a
+  separate server contract decision. Linked from
+  [`LSP_INTEGRATION.md`](LSP_INTEGRATION.md#integration-contract-for-strudel-lsp-server180).
 
 ## Out of scope
 
