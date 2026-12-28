@@ -269,6 +269,21 @@ F-1 corrects them.
   separate server contract decision. Linked from
   [`LSP_INTEGRATION.md`](LSP_INTEGRATION.md#integration-contract-for-strudel-lsp-server180).
 
+- [x] **F-5 (P2): confirm the narrow-edit API boundary with the LSP (decided
+  2026-12-28).** Operator chose to keep the server-side minimal UTF-16 diff
+  (server [ADR-196](https://github.com/PedroZappa/strudel-lsp-server/blob/main/docs/DECISIONS.md#adr-196--a-1-narrow-formatting-edits-via-minimal-server-side-diff))
+  as the agreed boundary. `smallestSafeEnclosingRegion` stays internal; no new
+  export or version bump here. Recorded in [`ADR-017`](DECISIONS.md#adr-017--lsp-narrow-edit-boundary-and-option-exposure-decisions-f-5-f-6)
+  and server [ADR-203](https://github.com/PedroZappa/strudel-lsp-server/blob/main/docs/DECISIONS.md#adr-203--f-5f-6-formatting-boundary-server-side-narrow-diff-and-deferred-option-exposure).
+- [x] **F-6 (P2): track the server-side option-exposure decision (decided
+  2026-12-28).** Operator chose to defer option exposure; no custom formatting
+  settings are added to the LSP configuration. If editor demand arises,
+  `printWidth` and `chainStyle` are the recommended starting subset under a
+  separate server additive-MINOR ADR. Recorded in
+  [`ADR-017`](DECISIONS.md#adr-017--lsp-narrow-edit-boundary-and-option-exposure-decisions-f-5-f-6)
+  and server [ADR-203](https://github.com/PedroZappa/strudel-lsp-server/blob/main/docs/DECISIONS.md#adr-203--f-5f-6-formatting-boundary-server-side-narrow-diff-and-deferred-option-exposure). Exit criteria: server ADR records
+  accept or defer, and this roadmap links to it.
+
 ## Out of scope
 
 - Atlas integration beyond documentation (`docs/INTEGRATION_TASKS.md`).

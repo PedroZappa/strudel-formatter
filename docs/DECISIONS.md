@@ -235,3 +235,25 @@ This document records the decisions that must be enforced before implementation.
 
 - No new option, export, config key, version bump, or publishing action in this repository; [`LSP_INTEGRATION.md`](LSP_INTEGRATION.md#integration-contract-for-strudel-lsp-server180) step 5 remains the current mapping contract.
 - Downstream option exposure stays in `strudel-lsp-server`'s "Formatting refinement" roadmap candidates.
+
+## ADR-017 — LSP narrow-edit boundary and option-exposure decisions (F-5, F-6)
+
+**Status:** Accepted 2026-12-28 by operator decision (roadmap F-5/F-6). No formatter export, option, version bump, or release action.
+
+**Problem:** F-5 asks both projects to confirm whether this formatter should expose safe-region offsets or narrow-edit results directly, or keep the server-side minimal diff used by `strudel-lsp-server` ADR-196. F-6 asks whether to accept or defer exposing a subset of existing options through LSP configuration, following [ADR-016](#adr-016--lsp-configuration-option-exposure-f-4-evaluation).
+
+**Evidence:**
+
+- [ADR-016](#adr-016--lsp-configuration-option-exposure-f-4-evaluation) evaluated option exposure and recommended `printWidth` and `chainStyle` as the safest future subset without adding any formatter option.
+- F-2 documented the internal `SafeRegion` result shape and the surrogate-safe minimal-diff derivation in [`API.md`](API.md#narrow-edit-contract-for-range-formatting), pinned by `tests/unit/range/narrow-edit-contract.test.ts`; `FormatResult` carries no region span and `smallestSafeEnclosingRegion` is not exported by `0.2.0`.
+- `strudel-lsp-server` [ADR-196](https://github.com/PedroZappa/strudel-lsp-server/blob/main/docs/DECISIONS.md#adr-196--a-1-narrow-formatting-edits-via-minimal-server-side-diff) proved the server-side minimal UTF-16 diff on CRLF and emoji fixtures with unchanged capability and configuration contracts; its frozen v1 settings boundary is recorded in ADR-034/052/063.
+
+**Decision:**
+
+1. **F-5:** Keep the server-side minimal diff as the agreed narrow-edit boundary. `smallestSafeEnclosingRegion` stays internal; no new export, `editRange` field, or version bump is authorized in this repository. The matching upstream decision is recorded in `strudel-lsp-server` [ADR-203](https://github.com/PedroZappa/strudel-lsp-server/blob/main/docs/DECISIONS.md#adr-203--f-5f-6-formatting-boundary-server-side-narrow-diff-and-deferred-option-exposure).
+2. **F-6:** Defer option exposure. No custom formatting settings are added to the LSP configuration; revisit only under a separate server additive-MINOR ADR, starting with `printWidth` and `chainStyle` if a concrete editor requirement appears. The upstream deferral is recorded in the same ADR-203.
+
+**Consequences:**
+
+- The public API, exports, configuration schema, version (`0.2.0`), and full-document result are unchanged; [`LSP_INTEGRATION.md`](LSP_INTEGRATION.md#integration-contract-for-strudel-lsp-server180) remains authoritative for the current contract.
+- Roadmap F-5 and F-6 close with linked decisions in both projects; no code change is required here.
