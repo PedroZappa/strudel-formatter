@@ -1,6 +1,6 @@
 # Production Readiness Roadmap
 
-**Status:** M0–M6 recorded complete (2026-12-02 to 2026-12-22); open items are in [Post-0.2.0 work](#post-020-work-opened-2026-12-28). Created 2026-12-02.
+**Status:** M0–M6 recorded complete (2026-12-02 to 2026-12-22); post-0.2.0 items F-1–F-6 are also complete ([Post-0.2.0 work](#post-020-work-opened-2026-12-28)). No unchecked tasks remain. Created 2026-12-02.
 **Goal:** Close the gaps found in the 2026-12-02 deployment-readiness assessment and independent code review so the formatter satisfies every mandatory criterion in [`SPEC.md`](../SPEC.md) §22.
 **Authority:** `SPEC.md` remains authoritative. If this roadmap and `SPEC.md` disagree, `SPEC.md` wins until it is amended.
 
@@ -294,7 +294,7 @@ F-1 corrects them.
 ## Open decisions required from the maintainer
 
 1. **Semicolon safety policy (resolved 2026-12-02)** — keep `semi: false` and preserve the separator on the preceding statement's line when the next statement is hazardous. Implemented in M1.
-2. **LSP ownership** — in-repo server or external `strudel-lsp-server`? (M2)
-3. **Distribution** — publish to npm or consume internally? (M3)
+2. **LSP ownership (resolved 2026-12-02)** — external `strudel-lsp-server`; this repository owns only the public API and `lsp/` conversion helpers (M2, [ADR-014](DECISIONS.md#adr-014--lsp-server-ownership-and-formatter-boundary)).
+3. **Distribution (resolved 2026-12-02)** — npm publication under AGPL-3.0-or-later; `0.2.0` published 2026-12-22 (M3, [ADR-015](DECISIONS.md#adr-015--npm-distribution), [F-1](#post-020-work-opened-2026-12-28)).
 4. **Performance (resolved 2026-12-02)** — hybrid: optimize measured hotspots, then formally waive remaining deviations. Implemented in M4.
 5. **CI platform (resolved 2026-12-02)** — GitHub Actions; `.github/workflows/ci.yml` added in M0.

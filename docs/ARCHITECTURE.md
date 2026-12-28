@@ -58,7 +58,7 @@ Dependencies point downward. Lower layers must not import upper layers.
 ## Source-position model
 
 - Internal spans use **zero-based UTF-16 code-unit offsets** into the JavaScript source string.
-- `node-tree-sitter@0.25.1` reports `startIndex`/`endIndex` and `Point.column` in UTF-16 code units. Phase 0 verified this locally; see [`ADR-008`](DECISIONS.md).
+- `tree-sitter@0.25.1` reports `startIndex`/`endIndex` and `Point.column` in UTF-16 code units. Phase 0 verified this locally; see [`ADR-008`](DECISIONS.md).
 - The public TypeScript API uses the same UTF-16 code-unit offsets, so no conversion is needed between the parser adapter and API.
 - LSP `Position` uses line and UTF-16 character offsets. Conversion to and from formatter offsets happens only at the LSP boundary.
 - UTF-8 byte counts and Unicode code-point counts are metadata only. They must not be used as formatter offsets.

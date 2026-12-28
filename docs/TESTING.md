@@ -9,17 +9,18 @@ The formatter test suite must be runnable directly against source strings with n
 | Unit | `tests/unit/` | One rule or utility at a time |
 | Layout | `tests/unit/layout/` | Synthetic `Doc` trees and printer behavior |
 | Fixture | `tests/fixtures/` | Exact input/output snapshots |
-| Idempotency | `tests/idempotency/` | Every fixture formatted twice |
-| Preservation | `tests/preservation/` | Literals, patterns, comments, ordering, normalized CST |
-| Config | `tests/config/` | Defaults, validation, resolution, profiles |
-| Range | `tests/range/` | Boundaries, partial formatting, no unrelated edits |
-| Recovery | `tests/recovery/` | Incomplete and malformed live-coded source |
+| Idempotency | `tests/fixtures/`, `tests/property/` | Every fixture formatted twice; generated idempotency property |
+| Preservation | `tests/fixtures/`, `tests/property/`, `tests/unit/rules/`, `tests/unit/syntax/` | Literals, patterns, comments, ordering, normalized CST |
+| Config | `tests/unit/config/` | Defaults, validation, resolution, profiles |
+| Range | `tests/unit/range/` | Boundaries, partial formatting, no unrelated edits |
+| Recovery | `tests/unit/api/`, `tests/fixtures/incomplete-and-invalid-source/`, `tests/fuzz/` | Incomplete and malformed live-coded source |
 | Property | `tests/property/` | Generalized invariants |
 | Fuzz | `tests/fuzz/` | Arbitrary source must not crash or corrupt |
 | Benchmarks | `benchmarks/` | Independent latency and memory measurement |
-| LSP integration | Separate LSP test suite | Protocol behavior only |
+| LSP adapter | `tests/lsp/` | UTF-16 conversion, range mapping, edit construction (runs under `npm test`) |
+| LSP protocol (external) | `strudel-lsp-server` | Protocol behavior and handlers only (ADR-014) |
 
-The formatter suite must not import or start the LSP integration suite.
+The formatter suite must not start an LSP server; `tests/lsp/` exercises only the pure conversion/edit helpers.
 
 ## Fixture structure
 
@@ -154,19 +155,10 @@ The only acceptable outcomes are a valid `FormatResult` or a documented public e
 
 ## LSP integration tests
 
-These live outside the formatter suite and cover:
+Ownership is split by [ADR-014](DECISIONS.md#adr-014--lsp-server-ownership-and-formatter-boundary) and described in [LSP_INTEGRATION.md](LSP_INTEGRATION.md):
 
-- full-document formatting;
-- range formatting;
-- configuration propagation;
-- empty documents;
-- invalid syntax;
-- cancellation;
-- document synchronization;
-- multiple requests;
-- Unicode position conversion.
-
-They must not replace formatter-level tests.
+- **Adapter-level (`tests/lsp/`, this repository, runs under `npm test`):** bidirectional UTF-16 offset conversion across Unicode and CRLF, LSP range to `SourceRange` mapping, full-document edit construction on empty and invalid source, and configuration propagation.
+- **Protocol-level (external `strudel-lsp-server`):** full-document and range formatting requests, capabilities, configuration precedence, stale document versions, cancellation, concurrent requests, and document synchronization. Protocol tests live there and must not replace formatter-level tests.
 
 ## Regression policy
 

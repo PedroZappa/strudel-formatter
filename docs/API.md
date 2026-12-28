@@ -40,7 +40,7 @@ export interface SourceRange {
 }
 ```
 
-The pinned `node-tree-sitter@0.25.1` binding also uses UTF-16 code-unit offsets, so the parser adapter and public API share one offset model. LSP line/character ranges are converted at the LSP boundary and are not part of the core API. See [`ADR-008`](DECISIONS.md).
+The pinned `tree-sitter@0.25.1` binding also uses UTF-16 code-unit offsets, so the parser adapter and public API share one offset model. LSP line/character ranges are converted at the LSP boundary and are not part of the core API. See [`ADR-008`](DECISIONS.md).
 
 ## Result types
 

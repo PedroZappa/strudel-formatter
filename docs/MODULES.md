@@ -1,6 +1,6 @@
 # Modules and Internal Interfaces
 
-**Status:** Phases 1-5 implemented; Phase 6 performance/reliability and Phase 7 release work remain. Paths follow this repository as a standalone formatter module. If this repository is later merged into a monorepo, keep the same internal boundaries and move the tree under the appropriate package.
+**Status:** Phases 0–7 implemented and verified (M0–M6 signed off; `0.2.0` published). Phase 5 protocol behavior and its tests belong to the external `strudel-lsp-server` (ADR-014); this repository owns only the `lsp/` conversion helpers. Paths follow this repository as a standalone formatter module. If this repository is later merged into a monorepo, keep the same internal boundaries and move the tree under the appropriate package.
 
 ## Planned file layout
 

@@ -361,7 +361,7 @@ A parser contract test suite can:
 ### Exit criteria
 
 - [ ] Correct capability advertisement. (external server)
-- [ ] Integration works with the target editor workflow. (pending external adoption)
+- [ ] Integration works with the target editor workflow. (external server; adopted in `strudel-lsp-server@1.2.0`–`1.8.0`, see [`ROADMAP.md`](ROADMAP.md#acceptance-matrix-specmd-22))
 - [x] No editor-specific logic exists in formatter source.
 - [x] Formatter test suite still runs without launching LSP.
 
@@ -456,7 +456,7 @@ Waivers are tied to the recorded hardware/runtime and dependency versions. Re-me
 - [x] Every mandatory acceptance criterion is met or the release is not declared production-ready. All 18 `SPEC.md` §22 rows have evidence; four P95 targets are formally waived with re-measured evidence under parser `2.2.1`, and LSP adoption is verified externally.
 - [x] Every discovered bug has a permanent regression test. The ASI, per-call profile, mid-line range, `throw`/`yield`, and parser `2.1.0` mini-notation CST defects have dedicated tests; the `check-commands` recipe and packaging-file defects are covered by `tests/unit/tooling/regressions.test.ts`.
 - [x] Documentation matches actual behavior.
-- [x] Versioned release includes parser version constraints and license information. Package metadata and release notes for `0.2.0` are prepared; the actual npm publish remains approval-gated.
+- [x] Versioned release includes parser version constraints and license information. `0.2.0` is published on npm (tag `v0.2.0`, [release notes](../CHANGELOG.md)); any subsequent release still requires explicit maintainer approval.
 
 ## Definition of done for each formatting rule
 

@@ -21,5 +21,5 @@ This file lists integration work that connects the formatter to other Strudel pr
 
 ## Deferred work
 - Advanced line-breaking strategies only if fixtures justify them.
-- Additional performance optimizations for 5,000/10,000-line tiers when datasets exist.
+- Additional performance optimizations for the four waived workloads when hardware, runtime, parser, or formatter changes trigger re-measurement ([waivers](IMPLEMENTATION_PLAN.md#performance-waivers-2026-12-22)).
 - New parser or language features only after parser contract updates.

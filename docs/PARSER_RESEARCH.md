@@ -63,7 +63,7 @@ Per the upstream changelog: `2.1.0` parses mini-notation structurally inside dou
 
 Consequence for the formatter: mini-grammar `ERROR`/`MISSING` nodes inside `string` and `template_string` literal content (for example, quotes inside a template literal) previously caused ancestor `hasError` propagation and verbatim preservation of whole statements. Because mini-notation is protected literal content (ADR-003), `src/parser/cst-view.ts` recomputes `hasError` in a bottom-up pass when the raw tree has errors, suppressing errors under `mini_*` subtrees; `src/syntax/error-regions.ts` skips those nodes. Errors in real JavaScript syntax, including template substitutions and missing literal delimiters, still propagate and are reported. Regression coverage is in `tests/unit/rules/templates.test.ts`.
 
-Stored `2.0.3` benchmarks and performance waivers have not been re-measured for `2.2.1`; see [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md).
+Stored `2.0.3` benchmarks and performance waivers were re-measured on `2.2.1` (Node `v26.15.1`) and re-approved by the maintainer on 2026-12-22; see [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md#performance-waivers-2026-12-22), [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md), and [`phase6-performance.json`](../benchmarks/results/phase6-performance.json).
 
 ### CST coverage
 
@@ -92,11 +92,11 @@ Documented gaps include:
 - nullish coalescing;
 - full ECMAScript constructs such as loops, classes, and bitwise operators.
 
-Mini-notation is deliberately opaque string content. This matches the formatter's protection requirement.
+From parser `2.1.0` onward, mini-notation is exposed structurally as `mini_*` subtrees inside strings and substitution-free template literals rather than flat string content. The formatter still treats that content as opaque/protected (ADR-003), and suppresses `ERROR`/`MISSING` nodes confined to those subtrees.
 
 ### Source positions
 
-The Node Tree-sitter API names its node offsets `startIndex`/`endIndex` and sometimes documents them as byte offsets. The local probe proves that `node-tree-sitter@0.25.1` actually returns **UTF-16 code-unit offsets**:
+The Node Tree-sitter API names its node offsets `startIndex`/`endIndex` and sometimes documents them as byte offsets. The local probe proves that `tree-sitter@0.25.1` actually returns **UTF-16 code-unit offsets**:
 
 - Sample: `$: note("c3") // 😀 accenté`
 - JavaScript string length: 27 UTF-16 code units

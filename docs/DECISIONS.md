@@ -87,13 +87,13 @@ This document records the decisions that must be enforced before implementation.
 - License and attribution obligations are recorded in package metadata and [`PARSER_RESEARCH.md`](PARSER_RESEARCH.md).
 - The formatter must not copy generated parser artifacts into this repository.
 - The Phase 0 CST contract was verified locally with `npm run phase0:probe` for `2.0.3`; generated artifacts are in `spikes/phase0-output/`. Parser `2.1.0` changed the literal CST (`pattern: (mini_pattern)`), so `src/parser/cst-view.ts` and `src/syntax/error-regions.ts` suppress `ERROR`/`MISSING` nodes confined to `mini_*` literal subtrees (ADR-003).
-- A parser-only performance baseline exists at `benchmarks/results/phase0-parse-baseline.json`; stored performance measurements and waivers from `2.0.3` must be re-measured and re-approved for the `2.2.1` pin.
+- A parser-only performance baseline exists at `benchmarks/results/phase0-parse-baseline.json`; the stored `2.0.3` measurements and waivers were re-measured on `2.2.1` and re-approved on 2026-12-22 ([waivers](IMPLEMENTATION_PLAN.md#performance-waivers-2026-12-22), [`phase6-performance.json`](../benchmarks/results/phase6-performance.json)).
 
 ## ADR-008 — Use UTF-16 code units as canonical offsets
 
 **Status:** Decided 2026-11-30 from the Phase 0 local probe.
 
-**Decision:** Internal source spans and the public API use zero-based UTF-16 code-unit offsets. `node-tree-sitter@0.25.1` exposes `startIndex`/`endIndex` and point columns in UTF-16 code units despite documentation that calls them byte offsets. Source slices are ordinary JavaScript string slices.
+**Decision:** Internal source spans and the public API use zero-based UTF-16 code-unit offsets. `tree-sitter@0.25.1` exposes `startIndex`/`endIndex` and point columns in UTF-16 code units despite documentation that calls them byte offsets. Source slices are ordinary JavaScript string slices.
 
 **Why:** The formatter consumes JavaScript strings and the parser binding already reports UTF-16 offsets. Adding a byte-offset layer would introduce conversion risk without benefit. Local verification showed a comment with `startIndex: 14`, `endIndex: 27`, and `Point.column: 14` for source with 27 UTF-16 code units, 26 Unicode code points, and 30 UTF-8 bytes.
 

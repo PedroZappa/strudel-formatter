@@ -1,6 +1,6 @@
 # Known limitations
 
-**Verified 2026-12-02; updated 2026-12-22 for the `tree-sitter-strudel@2.2.1` pin.** These are current implementation boundaries, not requirements from [`SPEC.md`](../SPEC.md). When this document and `SPEC.md` disagree, `SPEC.md` wins until it is amended.
+**Verified 2026-12-02; updated 2026-12-22 for the `tree-sitter-strudel@2.2.1` pin; release status verified 2026-12-28.** These are current implementation boundaries, not requirements from [`SPEC.md`](../SPEC.md). When this document and `SPEC.md` disagree, `SPEC.md` wins until it is amended.
 
 ## Parser coupling and recovery
 
@@ -31,4 +31,4 @@
 ## Scope and release state
 
 - Atlas integration, a second parser, semantic analysis on the basic formatting path, and new line-breaking strategies without a justifying fixture remain out of scope ([ROADMAP.md](ROADMAP.md#out-of-scope)).
-- Package metadata and [release notes](../CHANGELOG.md) are prepared for npm publication at `0.2.0`, but the actual `npm publish` has not been executed and still requires explicit maintainer approval ([ADR-015](DECISIONS.md#adr-015--npm-distribution)).
+- `0.2.0` is published on npm with tag `v0.2.0` and [release notes](../CHANGELOG.md); `strudel-lsp-server@1.8.0` pins exact `strudel-formatter@0.2.0` ([ADR-015](DECISIONS.md#adr-015--npm-distribution), [ROADMAP.md F-1](ROADMAP.md#post-020-work-opened-2026-12-28)). Any future version and `npm publish` still require explicit maintainer approval.
