@@ -6,11 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-28
+
+### Changed
+
+- Updated the exact parser pin from `tree-sitter-strudel@3.0.1` to `3.0.2`, which ships native prebuilds for `--ignore-scripts` consumers. No CST or formatter rule changes relative to `0.3.0`.
+
 ## [0.3.0] - 2026-12-28
 
 ### Changed
 
-- Upgraded the exact parser pin from `tree-sitter-strudel@2.2.1` to `3.0.1`; `tree-sitter@0.25.1` and ABI 15 remain unchanged. Parser `3.0.1` adds a required `operator` field on `assignment_expression`, widens `binary_expression.operator` with `%`, `&&`, `||` and `??`, and closes the host-expression gaps for compound assignments, optional calls, and Unicode identifiers. See [PARSER_RESEARCH.md](docs/PARSER_RESEARCH.md).
+- Upgraded the exact parser pin from `tree-sitter-strudel@2.2.1` to `3.0.2`; `tree-sitter@0.25.1` and ABI 15 remain unchanged. Parser `3.0.2` adds a required `operator` field on `assignment_expression`, widens `binary_expression.operator` with `%`, `&&`, `||` and `??`, and closes the host-expression gaps for compound assignments, optional calls, and Unicode identifiers. See [PARSER_RESEARCH.md](docs/PARSER_RESEARCH.md).
 
 ### Fixed
 

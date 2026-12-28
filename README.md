@@ -5,10 +5,10 @@ An independent, syntax-aware formatter for [Strudel](https://strudel.cc/) source
 ## Install
 
 ```bash
-npm install strudel-formatter@0.3.0
+npm install strudel-formatter@0.3.1
 ```
 
-Requires Node.js 18 or later. The parser is pinned to `tree-sitter-strudel@3.0.1` with `tree-sitter@0.25.1`; both are installed as dependencies. License: AGPL-3.0-or-later.
+Requires Node.js 18 or later. The parser is pinned to `tree-sitter-strudel@3.0.2` with `tree-sitter@0.25.1`; both are installed as dependencies. License: AGPL-3.0-or-later.
 
 ## Usage
 
