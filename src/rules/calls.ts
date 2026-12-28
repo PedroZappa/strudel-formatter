@@ -48,9 +48,13 @@ function formatSeparatedList(
 export const callExpressionRule: FormatRule = (node, context) => {
   const callee = node.field("function");
   const args = node.field("arguments");
+  const optional = node
+    .children()
+    .some((child) => !child.named && child.text === "?.");
   if (args) {
     return concat(
       callee ? formatNode(callee, context) : text(""),
+      optional ? text("?.") : text(""),
       formatNode(args, context),
     );
   }

@@ -1,14 +1,14 @@
 # Parser Integration Research
 
-**Status:** Phase 0 complete; dependency pin upgraded to `2.2.1` on 2026-12-22 with formatter adaptation and full test verification. Stored parser/benchmark baselines from `2.0.3` remain historical evidence.
+**Status:** Phase 0 complete; dependency pin upgraded to `3.0.1` on 2026-12-28 with formatter adaptation and full test verification. Stored parser/benchmark baselines from `2.0.3` and `2.2.1` remain historical evidence.
 
-Research date: 2026-11-30. Pin update: 2026-12-22.
+Research date: 2026-11-30. Pin update: 2026-12-28.
 
 ## Selected dependency
 
-Decided 2026-11-30; pin updated 2026-12-22:
+Decided 2026-11-30; pin updated 2026-12-28:
 
-- Parser package: `tree-sitter-strudel@2.2.1`
+- Parser package: `tree-sitter-strudel@3.0.1`
 - Source repository: `PedroZappa/tree-sitter-strdl`
 - License: `AGPL-3.0-or-later`, explicitly accepted by the project owner after review
 - Tree-sitter runtime: `tree-sitter@0.25.1`, exact pin
@@ -57,6 +57,12 @@ The decision follows `ADR-007` in [`DECISIONS.md`](DECISIONS.md). It resolves th
 - **Verified locally:** The `2.0.3` probe's `node-types.json` contains 86 total node types, 40 named node types, and 31 field names. The installed `2.2.1` grammar ships 112 total node types, 60 named node types, and 40 field names.
 - **Verified locally:** `npm run phase0:bench` produced a 12-workload parser-only baseline for `2.0.3`. It is not a formatter benchmark.
 
+### Parser upgrade to 3.0.1 (2026-12-28)
+
+`tree-sitter-strudel@3.0.1` is a major CST release: `assignment_expression` gains a required anonymous `operator` field on every assignment (including `x = y`), `binary_expression.operator` gains `%`, `&&`, `||` and `??`, and host expressions support compound assignments, optional calls/chains and Unicode identifiers. No named node types or other field names changed, so `KNOWN_NAMED_NODE_KINDS` and the node-kind projection remain valid.
+
+Formatter adaptation: `assignmentExpressionRule` emits `node.field("operator")` instead of hardcoding `" = "` (preventing silent corruption of `x += 1` into `x = 1`); `binaryExpressionRule` prefers the `operator` field; `memberExpressionRule`, `subscriptExpressionRule` and `callExpressionRule` preserve `?.`. Regression fixture: `tests/fixtures/whitespace-and-operators/host-operators/`. Deliberate verification: `npm install`, `NO_COLOR=1 make verify` (194/194 tests), and `npm run phase6:bench` (same four waived deviations; see [waiver re-measurement](IMPLEMENTATION_PLAN.md#performance-waiver-re-measurement-2026-12-28)).
+
 ### Parser upgrade to 2.2.1 (2026-12-22)
 
 Per the upstream changelog: `2.1.0` parses mini-notation structurally inside double-quoted strings and substitution-free template literals, replacing the earlier flat template element list with `pattern: (mini_pattern)` (a public CST change); `2.2.0` adds sequenced Euclidean forms and aligns the parser's license to `AGPL-3.0-or-later`; `2.2.1` fixes generated-header packaging. Peer range `tree-sitter: ^0.25.0` and ABI 15 are unchanged, so `tree-sitter@0.25.1` remains pinned.
@@ -88,9 +94,9 @@ Documented gaps include:
 - object destructuring;
 - rest parameters and spread arguments;
 - default imports;
-- logical operators;
-- nullish coalescing;
 - full ECMAScript constructs such as loops, classes, and bitwise operators.
+
+Parser `3.0.1` closes the former `%` modulo, `&&`, `||`, `??`, optional chaining/call, compound assignment, and non-ASCII identifier gaps, and adds a required `operator` field on `assignment_expression`.
 
 From parser `2.1.0` onward, mini-notation is exposed structurally as `mini_*` subtrees inside strings and substitution-free template literals rather than flat string content. The formatter still treats that content as opaque/protected (ADR-003), and suppresses `ERROR`/`MISSING` nodes confined to those subtrees.
 
@@ -149,7 +155,7 @@ These shapes confirm that error-region detection must rely on `hasError`, `ERROR
 
 | Risk | Status | Mitigation |
 |---|---|---|
-| Wrong npm package selected | Resolved | `tree-sitter-strudel@2.2.1` from `PedroZappa/tree-sitter-strdl` is the selected artifact. |
+| Wrong npm package selected | Resolved | `tree-sitter-strudel@3.0.1` from `PedroZappa/tree-sitter-strdl` is the selected artifact. |
 | License incompatible with project distribution | Resolved by owner decision | AGPL-3.0-or-later accepted; license recorded in `package.json`, `package-lock.json`, and ADR-007. |
 | ABI/runtime mismatch | Verified | Exact `tree-sitter@0.25.1` pin loads the parser on Node `v26.8.2` (`2.0.3`) and `v26.15.1` (`2.2.1`). |
 | CST breaking change between versions | Realized in 2.1.0, mitigated | Exact pins; Phase 0 node kinds/fields captured in probe output; `mini_*` literal subtrees are treated as protected content, and parser contract tests are required before formatter rule upgrades. |

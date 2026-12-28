@@ -10,7 +10,7 @@ import { createSourceDocument } from "../../../src/source/source-document";
 // Tripwire for the documented `throw`/`yield` parser gap in
 // docs/KNOWN_LIMITATIONS.md. Bumping the parser pin must fail this test until
 // the gap is re-checked and the limitation is updated or removed.
-const DOCUMENTED_PARSER_PIN = "2.2.1";
+const DOCUMENTED_PARSER_PIN = "3.0.1";
 
 function nodeTypes(): readonly { readonly type: string }[] {
   const manifestPath = require.resolve("tree-sitter-strudel/package.json");

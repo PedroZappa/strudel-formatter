@@ -428,6 +428,10 @@ First approved under the hybrid optimize-then-waive decision recorded in `ROADMA
 
 Waivers are tied to the recorded hardware/runtime and dependency versions. Re-measure and re-approve when the parser, formatter, or benchmark hardware changes; they are not blanket exemptions for future regression.
 
+### Performance waiver re-measurement (2026-12-28)
+
+`npm run phase6:bench` was re-run with parser `3.0.1` and formatter `0.3.0` on the same hardware and Node `v26.15.1` (30 iterations plus 5 warmups; stored in `benchmarks/results/phase6-performance.json`). The same 10 workloads meet budget and the same four waived workloads exceed it: `real-world` 21.46 ms (budget 10 ms), `large-composition` 67.93 ms (budget 50 ms), `large-document-5000` 634.74 ms (budget 200 ms), and `large-document-10000` 1336.88 ms (budget 500 ms). These are re-measurements under the new parser pin; explicit maintainer re-approval of the waivers for `0.3.0` remains a separate decision.
+
 ### Exit criteria
 
 - [x] No known crash-inducing input.

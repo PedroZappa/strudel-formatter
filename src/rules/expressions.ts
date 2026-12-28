@@ -8,6 +8,7 @@ export const binaryExpressionRule: FormatRule = (node, context) => {
   const left = node.field("left");
   const right = node.field("right");
   const operator =
+    node.field("operator") ??
     node.children().find((child) => child !== left && child !== right) ??
     undefined;
   return concat(
@@ -20,9 +21,10 @@ export const binaryExpressionRule: FormatRule = (node, context) => {
 export const assignmentExpressionRule: FormatRule = (node, context) => {
   const left = node.field("left");
   const right = node.field("right");
+  const operator = node.field("operator")?.text ?? "=";
   return concat(
     left ? formatNode(left, context) : text(""),
-    text(" = "),
+    text(` ${operator} `),
     right ? formatNode(right, context) : text(""),
   );
 };
@@ -97,9 +99,12 @@ export const awaitExpressionRule: FormatRule = (node, context) => {
 export const memberExpressionRule: FormatRule = (node, context) => {
   const object = node.field("object");
   const property = node.field("property");
+  const optional = node
+    .children()
+    .some((child) => !child.named && child.text === "?.");
   return concat(
     object ? formatNode(object, context) : text(""),
-    text("."),
+    text(optional ? "?." : "."),
     property ? formatNode(property, context) : text(""),
   );
 };
@@ -107,8 +112,12 @@ export const memberExpressionRule: FormatRule = (node, context) => {
 export const subscriptExpressionRule: FormatRule = (node, context) => {
   const object = node.field("object");
   const index = node.field("index");
+  const optional = node
+    .children()
+    .some((child) => !child.named && child.text === "?.");
   return concat(
     object ? formatNode(object, context) : text(""),
+    optional ? text("?.") : text(""),
     text("["),
     index ? formatNode(index, context) : text(""),
     text("]"),
