@@ -28,6 +28,13 @@ For whole-document requests, the server calls `createFormatter().format(source, 
 
 ## Current verification status
 
+**Current state (2026-12-29):** published `strudel-lsp-server@1.9.4` pins exact
+`strudel-formatter@0.3.1` and `tree-sitter-strudel@3.0.2` (server ADR-204/205),
+continuing to delegate whole-document and range formatting with narrow edits
+(server ADR-196). `strudel-mcp@0.2.1` also consumes `0.3.1` through its Node
+formatter bridge. The dated `1.8.0` contract section below remains historical
+evidence of the earlier `0.2.0` / `2.2.1` upgrade.
+
 `SPEC.md` §22 "Standard formatting integration" is **met**. Published `strudel-lsp-server` `1.2.0` adopted exact registry `strudel-formatter@0.1.0` for whole-document and range formatting, replacing its earlier indentation-only edits; `1.8.0` is the latest published release and pins exact `strudel-formatter@0.2.0` with `tree-sitter-strudel@2.2.1` (server ADR-186/194/195), returning narrow `TextEdit`s over the minimal UTF-16 changed span (server ADR-196). Upstream evidence: [`FORMATTING.md`](https://github.com/PedroZappa/strudel-lsp-server/blob/main/docs/FORMATTING.md), [`LSP_FEATURES.md`](https://github.com/PedroZappa/strudel-lsp-server/blob/main/docs/LSP_FEATURES.md#formatting-policy), [`LSP_PROTOCOL.md`](https://github.com/PedroZappa/strudel-lsp-server/blob/main/docs/LSP_PROTOCOL.md), [`CHANGELOG.md`](https://github.com/PedroZappa/strudel-lsp-server/blob/main/CHANGELOG.md), [`DECISIONS.md`](https://github.com/PedroZappa/strudel-lsp-server/blob/main/docs/DECISIONS.md#adr-196--a-1-narrow-formatting-edits-via-minimal-server-side-diff), and `test/features/formatting.test.ts` in that repository.
 
 Adapter-level evidence in this repository: `npm test` (tests under `tests/lsp/`) and the conversion helpers above. Protocol-level evidence lives in the external repository and is linked in the [`ROADMAP.md`](ROADMAP.md#acceptance-matrix-specmd-22) acceptance matrix.

@@ -298,3 +298,13 @@ F-1 corrects them.
 3. **Distribution (resolved 2026-12-02)** — npm publication under AGPL-3.0-or-later; `0.2.0` published 2026-12-22 (M3, [ADR-015](DECISIONS.md#adr-015--npm-distribution), [F-1](#post-020-work-opened-2026-12-28)).
 4. **Performance (resolved 2026-12-02)** — hybrid: optimize measured hotspots, then formally waive remaining deviations. Implemented in M4.
 5. **CI platform (resolved 2026-12-02)** — GitHub Actions; `.github/workflows/ci.yml` added in M0.
+
+## Current state (2026-12-29)
+
+Published npm version is `0.3.1` with exact `tree-sitter-strudel@3.0.2`;
+`strudel-lsp-server@1.9.4` (ADR-204/205) and `strudel-mcp@0.2.1` pin it.
+Local tags stop at `v0.2.0` (`0.3.0`/`0.3.1` were published via the registry
+fallback). The maintainer re-approved the four waived P95 workloads on
+2026-12-29 against the 2026-12-28 re-measurement with parser `3.0.2` and
+formatter `0.3.0`. Dated M0–M6 and post-`0.2.0` records above remain immutable
+historical evidence.

@@ -1,6 +1,6 @@
 # Strudel Formatter Documentation
 
-**Status:** Production-readiness sign-off (M6) is complete: all 18 `SPEC.md` §22 rows have evidence in [`ROADMAP.md`](ROADMAP.md#acceptance-matrix-specmd-22), including external LSP adoption in published `strudel-lsp-server`, and four P95 deviations are formally waived with re-measured evidence under parser `2.2.1` ([waivers](IMPLEMENTATION_PLAN.md#performance-waivers-2026-12-22)). Version `0.2.0` is published on npm (tag `v0.2.0`; [release notes](../CHANGELOG.md)) and pinned by `strudel-lsp-server@1.8.0`. LSP ownership remains split with the external server ([ADR-014](DECISIONS.md#adr-014--lsp-server-ownership-and-formatter-boundary)). Implementation and validation history is tracked in [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).
+**Status:** Production-readiness sign-off (M6) is complete: all 18 `SPEC.md` §22 rows have evidence in [`ROADMAP.md`](ROADMAP.md#acceptance-matrix-specmd-22), including external LSP adoption in published `strudel-lsp-server`, and four P95 deviations are formally waived with re-measured evidence under parser `3.0.2` / formatter `0.3.0`, re-approved by the maintainer on 2026-12-29 ([waivers](IMPLEMENTATION_PLAN.md#performance-waivers-2026-12-22)). Version `0.3.1` is published on npm with exact parser pin `tree-sitter-strudel@3.0.2` ([release notes](../CHANGELOG.md)) and pinned by `strudel-lsp-server@1.9.4`; `v0.2.0` remains the last local tag. LSP ownership remains split with the external server ([ADR-014](DECISIONS.md#adr-014--lsp-server-ownership-and-formatter-boundary)). Implementation and validation history is tracked in [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).
 
 **Authoritative requirements:** [`SPEC.md`](../SPEC.md). If this documentation and `SPEC.md` disagree, `SPEC.md` wins until the specification is explicitly amended.
 
@@ -11,7 +11,7 @@
 - `lsp/` contains dependency-free conversion/edit helpers outside the formatter core; the LSP server lives in the external [`strudel-lsp-server`](https://github.com/PedroZappa/strudel-lsp-server) repository.
 - `tests/` contains unit, fixture, property, fuzz, and LSP adapter tests; formatter tests run without launching LSP.
 - `npm run next` (`make next`) reports the first unchecked Phase 5 item in [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md); roadmap progress is tracked with `npm run next -- docs/ROADMAP.md`.
-- Phases 0–7 are complete; Phase 5 protocol behavior belongs to the external [`strudel-lsp-server`](https://github.com/PedroZappa/strudel-lsp-server), which adopted this formatter from `1.2.0` (latest `1.8.0` pins `0.2.0`).
+- Phases 0–7 are complete; Phase 5 protocol behavior belongs to the external [`strudel-lsp-server`](https://github.com/PedroZappa/strudel-lsp-server), which adopted this formatter from `1.2.0` (latest `1.9.4` pins `0.3.1` with parser `3.0.2`).
 
 ## Core implementation decisions
 
