@@ -4,29 +4,31 @@ on:
   push:
     tags:
       - 'v*'
-  workflow_dispatch:
 
 # OIDC trusted publishing: no long-lived NPM_TOKEN is used.
 # Configure the matching trusted publisher on npmjs.com for
 # PedroZappa/strudel-formatter with workflow filename `publish.yml`, no
-# environment, and direct `npm publish` allowed. Provenance is generated
-# automatically.
+# environment, and direct `npm publish` allowed. Publication is restricted to
+# immutable vMAJOR.MINOR.PATCH tag refs with unconditional tag/version parity;
+# workflow_dispatch is disabled. Provenance is generated automatically.
 permissions:
   id-token: write
   contents: read
 
 jobs:
   publish:
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 26.14.0
           registry-url: https://registry.npmjs.org
           token: ''
       - name: Verify tag matches package version
-        if: startsWith(github.ref, 'refs/tags/v')
         run: |
           node -e '
             const version = require("./package.json").version;

@@ -32,7 +32,10 @@ const regressions = [];
 
 for (const baseWorkload of base.workloads) {
   const candidateWorkload = byName.get(baseWorkload.name);
-  if (!candidateWorkload) continue;
+  if (!candidateWorkload) {
+    console.error(`Missing workload in candidate report: ${baseWorkload.name}`);
+    process.exit(1);
+  }
 
   for (const metric of ["p50Ms", "p95Ms", "p99Ms"]) {
     const before = baseWorkload.timingMs[metric];

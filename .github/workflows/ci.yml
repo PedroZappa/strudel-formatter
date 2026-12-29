@@ -8,36 +8,50 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 26.14.0
           cache: npm
       - run: npm ci
       - run: make ci
 
-  # Both measurements run on the same runner so the comparison is not skewed
-  # by differences from the hardware used for the committed baseline file.
+  # Compare candidate against the base commit's code on the same runner,
+  # not against a baseline captured from the candidate checkout itself.
   performance:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 26.14.0
           cache: npm
       - run: npm ci
-      - name: Capture baseline on this runner
+      - name: Measure candidate
         env:
           PHASE6_BENCH_ITERATIONS: 5
           PHASE6_BENCH_WARMUP: 1
         run: |
           npm run phase6:bench
-          cp benchmarks/results/phase6-performance.json "${RUNNER_TEMP}/phase6-baseline.json"
-      - name: Measure candidate
+          cp benchmarks/results/phase6-performance.json "${RUNNER_TEMP}/phase6-candidate.json"
+      - name: Measure base commit on the same runner
         env:
           PHASE6_BENCH_ITERATIONS: 5
           PHASE6_BENCH_WARMUP: 1
-        run: npm run phase6:bench
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="${{ github.event.pull_request.base.sha }}"
+          else
+            base="$(git rev-parse HEAD^)"
+          fi
+          git worktree add --detach "${RUNNER_TEMP}/base" "$base"
+          (cd "${RUNNER_TEMP}/base" && npm ci && npm run phase6:bench)
+          cp "${RUNNER_TEMP}/base/benchmarks/results/phase6-performance.json" \
+            "${RUNNER_TEMP}/phase6-baseline.json"
       - name: Check percentile regressions
-        run: node benchmarks/compare-performance.js "${RUNNER_TEMP}/phase6-baseline.json" benchmarks/results/phase6-performance.json 25
+        run: node benchmarks/compare-performance.js "${RUNNER_TEMP}/phase6-baseline.json" "${RUNNER_TEMP}/phase6-candidate.json" 25
