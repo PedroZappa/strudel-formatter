@@ -76,6 +76,22 @@ A parser contract test suite can:
 - [x] assert UTF-16 code-unit ranges;
 - [x] print a CST for debugging.
 
+### Performance waiver re-measurement (2026-12-29)
+
+`npm run phase6:bench` was re-run with the released `tree-sitter-strudel@3.0.2`
+and `strudel-formatter@0.3.1` on the same hardware and Node `v26.15.1` (30
+iterations plus 5 warmups; authoritative result in
+`benchmarks/results/phase6-performance.json`). With the host idle, 10 workloads
+meet budget and the same four waived workloads exceed it: `real-world` 21.64 ms
+(budget 10 ms), `large-composition` 67.83 ms (50 ms), `large-document-5000`
+651.92 ms (200 ms), and `large-document-10000` 1386.29 ms (500 ms). Earlier
+3.0.2/0.3.1 runs while a background process used ~4 cores showed six transient
+deviations (including `comment-heavy` and `large-arrays-and-objects` just over
+budget); they are recorded as host-load noise, not a confirmed regression, and
+those two workloads returned within budget on the idle re-measurement. The
+maintainer-approved 0.3.x waivers therefore remain aligned with the released
+pin set.
+
 ### Exit criteria
 
 - [x] All Phase 0 checklist items in `PARSER_RESEARCH.md` are complete.

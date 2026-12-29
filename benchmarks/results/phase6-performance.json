@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2026-12-28T17:33:07.119Z",
+  "generatedAt": "2026-12-29T17:08:52.821Z",
   "scope": "Phase 6 performance and reliability benchmark across 14 stored datasets: the 12 SPEC §13.3 workloads plus 2 large-document workloads added in roadmap M4.",
   "hardware": {
     "platform": "linux",
     "arch": "x64",
     "cpuModel": "12th Gen Intel(R) Core(TM) i9-12900KF",
     "cpus": 24,
-    "totalMemoryBytes": 33443434496,
+    "totalMemoryBytes": 33443446784,
     "node": "v26.15.1"
   },
   "versions": {
     "treeSitter": "0.25.1",
-    "parser": "3.0.1",
+    "parser": "3.0.2",
     "parserLicense": "AGPL-3.0-or-later",
-    "formatter": "0.3.0"
+    "formatter": "0.3.1"
   },
   "method": {
     "isolation": "one child process per workload",
@@ -63,21 +63,21 @@
       },
       "timingMs": {
         "iterations": 30,
-        "minMs": 0.957923,
-        "p50Ms": 1.1888825,
-        "p95Ms": 1.4606207499999997,
-        "p99Ms": 1.5213526,
-        "maxMs": 1.538074,
-        "meanMs": 1.1889050666666665,
-        "stddevMs": 0.16486873872587923,
-        "throughputOpsPerSecond": 841.1100499417504
+        "minMs": 0.946237,
+        "p50Ms": 1.208583,
+        "p95Ms": 1.5438887,
+        "p99Ms": 1.66019603,
+        "maxMs": 1.695719,
+        "meanMs": 1.2342768,
+        "stddevMs": 0.1864791915940221,
+        "throughputOpsPerSecond": 810.1910365648937
       },
       "memory": {
-        "heapUsedBytes": 5924760,
-        "rssBytes": 80986112,
+        "heapUsedBytes": 5923592,
+        "rssBytes": 80048128,
         "externalBytes": 2059205,
         "arrayBuffersBytes": 138875,
-        "peakRssBytes": 80986112
+        "peakRssBytes": 80048128
       },
       "budget": {
         "maxLines": 100,
@@ -98,21 +98,21 @@
       },
       "timingMs": {
         "iterations": 30,
-        "minMs": 46.432826,
-        "p50Ms": 50.084181,
-        "p95Ms": 67.92746644999998,
-        "p99Ms": 74.52343996,
-        "maxMs": 75.962094,
-        "meanMs": 52.44954623333333,
-        "stddevMs": 6.715149874177506,
-        "throughputOpsPerSecond": 19.065941877767262
+        "minMs": 42.21657,
+        "p50Ms": 50.33439,
+        "p95Ms": 67.82751329999998,
+        "p99Ms": 72.2172843,
+        "maxMs": 72.492474,
+        "meanMs": 51.574407,
+        "stddevMs": 6.290415907968784,
+        "throughputOpsPerSecond": 19.389461908888258
       },
       "memory": {
-        "heapUsedBytes": 6160088,
-        "rssBytes": 453353472,
+        "heapUsedBytes": 6162240,
+        "rssBytes": 426147840,
         "externalBytes": 2070185,
         "arrayBuffersBytes": 149915,
-        "peakRssBytes": 454033408
+        "peakRssBytes": 426262528
       },
       "budget": {
         "maxLines": 1000,
@@ -133,21 +133,21 @@
       },
       "timingMs": {
         "iterations": 30,
-        "minMs": 0.810659,
-        "p50Ms": 1.0620880000000001,
-        "p95Ms": 1.2930149,
-        "p99Ms": 3.361161090000002,
-        "maxMs": 4.197979,
-        "meanMs": 1.1263820666666668,
-        "stddevMs": 0.5882126856459282,
-        "throughputOpsPerSecond": 887.7982254807441
+        "minMs": 0.822597,
+        "p50Ms": 1.018669,
+        "p95Ms": 1.3592696,
+        "p99Ms": 1.42083471,
+        "maxMs": 1.443832,
+        "meanMs": 1.0327737666666665,
+        "stddevMs": 0.17477823787449118,
+        "throughputOpsPerSecond": 968.2662672848037
       },
       "memory": {
-        "heapUsedBytes": 5844360,
-        "rssBytes": 79908864,
+        "heapUsedBytes": 5848608,
+        "rssBytes": 79798272,
         "externalBytes": 2058365,
         "arrayBuffersBytes": 138035,
-        "peakRssBytes": 79908864
+        "peakRssBytes": 79798272
       },
       "budget": {
         "maxLines": 100,
@@ -168,21 +168,21 @@
       },
       "timingMs": {
         "iterations": 30,
-        "minMs": 5.212866,
-        "p50Ms": 5.7860075,
-        "p95Ms": 7.14614115,
-        "p99Ms": 7.730530580000001,
-        "maxMs": 7.956121,
-        "meanMs": 5.949315233333334,
-        "stddevMs": 0.7219366034904858,
-        "throughputOpsPerSecond": 168.08657144222482
+        "minMs": 5.148639,
+        "p50Ms": 5.850981,
+        "p95Ms": 7.2341732,
+        "p99Ms": 7.969079130000001,
+        "maxMs": 8.224918,
+        "meanMs": 5.998522200000001,
+        "stddevMs": 0.7785352802431587,
+        "throughputOpsPerSecond": 166.70772677977249
       },
       "memory": {
-        "heapUsedBytes": 5946680,
-        "rssBytes": 128319488,
+        "heapUsedBytes": 5945416,
+        "rssBytes": 127258624,
         "externalBytes": 2058317,
         "arrayBuffersBytes": 137987,
-        "peakRssBytes": 128917504
+        "peakRssBytes": 128884736
       },
       "budget": {
         "maxLines": 100,
@@ -203,21 +203,21 @@
       },
       "timingMs": {
         "iterations": 30,
-        "minMs": 0.722319,
-        "p50Ms": 0.745504,
-        "p95Ms": 0.8183401499999999,
-        "p99Ms": 0.9597196600000002,
-        "maxMs": 1.011266,
-        "meanMs": 0.7578396666666667,
-        "stddevMs": 0.052104620969950666,
-        "throughputOpsPerSecond": 1319.5403249324065
+        "minMs": 0.726722,
+        "p50Ms": 0.7846945000000001,
+        "p95Ms": 0.82390915,
+        "p99Ms": 0.9650941400000002,
+        "maxMs": 1.020465,
+        "meanMs": 0.7893373666666665,
+        "stddevMs": 0.04866589799951182,
+        "throughputOpsPerSecond": 1266.8854183642054
       },
       "memory": {
-        "heapUsedBytes": 5680472,
-        "rssBytes": 78680064,
+        "heapUsedBytes": 5679040,
+        "rssBytes": 79216640,
         "externalBytes": 2058317,
         "arrayBuffersBytes": 137987,
-        "peakRssBytes": 78680064
+        "peakRssBytes": 79216640
       },
       "budget": {
         "maxLines": 100,
@@ -238,21 +238,21 @@
       },
       "timingMs": {
         "iterations": 30,
-        "minMs": 14.51083,
-        "p50Ms": 15.8481235,
-        "p95Ms": 20.853344449999998,
-        "p99Ms": 21.60870175,
-        "maxMs": 21.822294,
-        "meanMs": 16.994130833333337,
-        "stddevMs": 2.2333029189808244,
-        "throughputOpsPerSecond": 58.84384496078719
+        "minMs": 14.871955,
+        "p50Ms": 16.08994,
+        "p95Ms": 22.573193949999997,
+        "p99Ms": 27.574893850000006,
+        "maxMs": 29.451175,
+        "meanMs": 17.911701433333334,
+        "stddevMs": 3.21170149222491,
+        "throughputOpsPerSecond": 55.829425458098534
       },
       "memory": {
-        "heapUsedBytes": 6032960,
-        "rssBytes": 267640832,
+        "heapUsedBytes": 6040120,
+        "rssBytes": 274853888,
         "externalBytes": 2070185,
         "arrayBuffersBytes": 149915,
-        "peakRssBytes": 273596416
+        "peakRssBytes": 274853888
       },
       "budget": {
         "maxLines": 1000,
@@ -273,21 +273,21 @@
       },
       "timingMs": {
         "iterations": 30,
-        "minMs": 6.844865,
-        "p50Ms": 7.856113000000001,
-        "p95Ms": 9.4252898,
-        "p99Ms": 9.733749900000001,
-        "maxMs": 9.829969,
-        "meanMs": 7.976456766666664,
-        "stddevMs": 0.9205094758611915,
-        "throughputOpsPerSecond": 125.36894880179948
+        "minMs": 6.815572,
+        "p50Ms": 7.757927500000001,
+        "p95Ms": 9.456503849999999,
+        "p99Ms": 9.72294941,
+        "maxMs": 9.745387,
+        "meanMs": 7.999391433333333,
+        "stddevMs": 0.9714879748546446,
+        "throughputOpsPerSecond": 125.00950957756817
       },
       "memory": {
-        "heapUsedBytes": 5838760,
-        "rssBytes": 154042368,
+        "heapUsedBytes": 5838000,
+        "rssBytes": 157597696,
         "externalBytes": 2082269,
         "arrayBuffersBytes": 161939,
-        "peakRssBytes": 154296320
+        "peakRssBytes": 159494144
       },
       "budget": {
         "maxLines": 100,
@@ -308,21 +308,21 @@
       },
       "timingMs": {
         "iterations": 30,
-        "minMs": 24.717676,
-        "p50Ms": 31.4453195,
-        "p95Ms": 45.78386914999999,
-        "p99Ms": 50.08703068,
-        "maxMs": 51.093768,
-        "meanMs": 31.8446541,
-        "stddevMs": 5.981498408018513,
-        "throughputOpsPerSecond": 31.402445033937422
+        "minMs": 25.51157,
+        "p50Ms": 31.6781505,
+        "p95Ms": 45.88587429999999,
+        "p99Ms": 50.111937250000004,
+        "maxMs": 51.305425,
+        "meanMs": 32.564027100000004,
+        "stddevMs": 6.0787339213261635,
+        "throughputOpsPerSecond": 30.708732581788077
       },
       "memory": {
-        "heapUsedBytes": 6134056,
-        "rssBytes": 388546560,
+        "heapUsedBytes": 6121200,
+        "rssBytes": 384462848,
         "externalBytes": 2094185,
         "arrayBuffersBytes": 173915,
-        "peakRssBytes": 388820992
+        "peakRssBytes": 384704512
       },
       "budget": {
         "maxLines": 1000,
@@ -343,21 +343,21 @@
       },
       "timingMs": {
         "iterations": 30,
-        "minMs": 32.837461,
-        "p50Ms": 34.691983,
-        "p95Ms": 38.71875395,
-        "p99Ms": 40.22762507,
-        "maxMs": 40.824914,
-        "meanMs": 35.17573543333334,
-        "stddevMs": 1.9226058544202738,
-        "throughputOpsPerSecond": 28.428687778120395
+        "minMs": 33.835567,
+        "p50Ms": 35.234320499999995,
+        "p95Ms": 39.57671495,
+        "p99Ms": 40.686394990000004,
+        "maxMs": 41.088384,
+        "meanMs": 35.82756273333334,
+        "stddevMs": 1.7696390218761746,
+        "throughputOpsPerSecond": 27.911471607573727
       },
       "memory": {
-        "heapUsedBytes": 5739952,
-        "rssBytes": 201670656,
+        "heapUsedBytes": 5737592,
+        "rssBytes": 201859072,
         "externalBytes": 2096393,
         "arrayBuffersBytes": 176123,
-        "peakRssBytes": 202129408
+        "peakRssBytes": 202539008
       },
       "budget": {
         "maxLines": 1000,
@@ -378,21 +378,21 @@
       },
       "timingMs": {
         "iterations": 30,
-        "minMs": 18.915075,
-        "p50Ms": 20.054862,
-        "p95Ms": 25.374787299999998,
-        "p99Ms": 26.52587098,
-        "maxMs": 26.86495,
-        "meanMs": 21.1043531,
-        "stddevMs": 2.1693962173149215,
-        "throughputOpsPerSecond": 47.38358931267123
+        "minMs": 19.088392,
+        "p50Ms": 20.6377025,
+        "p95Ms": 25.5131428,
+        "p99Ms": 27.051715540000004,
+        "maxMs": 27.595168,
+        "meanMs": 21.353281066666668,
+        "stddevMs": 2.2155757211754383,
+        "throughputOpsPerSecond": 46.83121047664381
       },
       "memory": {
-        "heapUsedBytes": 5787184,
-        "rssBytes": 203280384,
+        "heapUsedBytes": 5786440,
+        "rssBytes": 204103680,
         "externalBytes": 2082065,
         "arrayBuffersBytes": 161795,
-        "peakRssBytes": 203554816
+        "peakRssBytes": 204238848
       },
       "budget": {
         "maxLines": 1000,
@@ -413,21 +413,21 @@
       },
       "timingMs": {
         "iterations": 30,
-        "minMs": 2.002412,
-        "p50Ms": 2.4213975000000003,
-        "p95Ms": 2.88142875,
-        "p99Ms": 3.3184194000000002,
-        "maxMs": 3.478656,
-        "meanMs": 2.373474933333333,
-        "stddevMs": 0.3330757884422036,
-        "throughputOpsPerSecond": 421.323177235156
+        "minMs": 1.993939,
+        "p50Ms": 2.519883,
+        "p95Ms": 3.3182204499999997,
+        "p99Ms": 3.4582133,
+        "maxMs": 3.499605,
+        "meanMs": 2.5292435333333336,
+        "stddevMs": 0.4374184060531925,
+        "throughputOpsPerSecond": 395.3751336400899
       },
       "memory": {
-        "heapUsedBytes": 5867672,
-        "rssBytes": 95961088,
+        "heapUsedBytes": 5865624,
+        "rssBytes": 96915456,
         "externalBytes": 2063069,
         "arrayBuffersBytes": 142739,
-        "peakRssBytes": 96407552
+        "peakRssBytes": 96980992
       },
       "budget": {
         "maxLines": 1000,
@@ -448,21 +448,21 @@
       },
       "timingMs": {
         "iterations": 30,
-        "minMs": 14.727148,
-        "p50Ms": 15.7954185,
-        "p95Ms": 21.457657599999997,
-        "p99Ms": 21.92507901,
-        "maxMs": 21.988598,
-        "meanMs": 17.200494099999997,
-        "stddevMs": 2.330536282986591,
-        "throughputOpsPerSecond": 58.137864772152106
+        "minMs": 14.615532,
+        "p50Ms": 15.552145,
+        "p95Ms": 21.64312505,
+        "p99Ms": 21.83919529,
+        "maxMs": 21.882492,
+        "meanMs": 16.9543939,
+        "stddevMs": 2.3301813279848465,
+        "throughputOpsPerSecond": 58.981760474492695
       },
       "memory": {
-        "heapUsedBytes": 6067112,
-        "rssBytes": 244011008,
+        "heapUsedBytes": 6066664,
+        "rssBytes": 243916800,
         "externalBytes": 2060585,
         "arrayBuffersBytes": 140315,
-        "peakRssBytes": 251088896
+        "peakRssBytes": 249458688
       },
       "budget": {
         "maxLines": 100,
@@ -483,21 +483,21 @@
       },
       "timingMs": {
         "iterations": 30,
-        "minMs": 479.199025,
-        "p50Ms": 493.63596600000005,
-        "p95Ms": 634.7384639999998,
-        "p99Ms": 713.60154483,
-        "maxMs": 734.542437,
-        "meanMs": 529.5483915,
-        "stddevMs": 59.93192234776443,
-        "throughputOpsPerSecond": 1.8884015437520218
+        "minMs": 484.040039,
+        "p50Ms": 505.391232,
+        "p95Ms": 651.9193762499998,
+        "p99Ms": 745.03177227,
+        "maxMs": 773.161029,
+        "meanMs": 535.4896192666666,
+        "stddevMs": 64.51088338820097,
+        "throughputOpsPerSecond": 1.8674498328641054
       },
       "memory": {
-        "heapUsedBytes": 5538280,
-        "rssBytes": 2475020288,
+        "heapUsedBytes": 5572256,
+        "rssBytes": 2534121472,
         "externalBytes": 2178185,
         "arrayBuffersBytes": 257915,
-        "peakRssBytes": 2499919872
+        "peakRssBytes": 2541428736
       },
       "budget": {
         "maxLines": 5000,
@@ -518,21 +518,21 @@
       },
       "timingMs": {
         "iterations": 30,
-        "minMs": 957.249096,
-        "p50Ms": 1011.137991,
-        "p95Ms": 1336.8750619999998,
-        "p99Ms": 1463.0846093900002,
-        "maxMs": 1501.760027,
-        "meanMs": 1080.3373838,
-        "stddevMs": 134.64137863592498,
-        "throughputOpsPerSecond": 0.9256367640288261
+        "minMs": 974.326531,
+        "p50Ms": 1046.582167,
+        "p95Ms": 1386.2901144499992,
+        "p99Ms": 1627.89014161,
+        "maxMs": 1681.568646,
+        "meanMs": 1101.0189430333332,
+        "stddevMs": 159.09610839088563,
+        "throughputOpsPerSecond": 0.9082495867373329
       },
       "memory": {
-        "heapUsedBytes": 6004888,
-        "rssBytes": 4242788352,
+        "heapUsedBytes": 6001416,
+        "rssBytes": 4383588352,
         "externalBytes": 2298185,
         "arrayBuffersBytes": 377915,
-        "peakRssBytes": 4699213824
+        "peakRssBytes": 4699222016
       },
       "budget": {
         "maxLines": 10000,
@@ -548,25 +548,25 @@
       {
         "name": "large-composition",
         "lineCount": 500,
-        "p95Ms": 67.92746644999998,
+        "p95Ms": 67.82751329999998,
         "budgetMs": 50
       },
       {
         "name": "real-world",
         "lineCount": 100,
-        "p95Ms": 21.457657599999997,
+        "p95Ms": 21.64312505,
         "budgetMs": 10
       },
       {
         "name": "large-document-5000",
         "lineCount": 5000,
-        "p95Ms": 634.7384639999998,
+        "p95Ms": 651.9193762499998,
         "budgetMs": 200
       },
       {
         "name": "large-document-10000",
         "lineCount": 10000,
-        "p95Ms": 1336.8750619999998,
+        "p95Ms": 1386.2901144499992,
         "budgetMs": 500
       }
     ]
